@@ -17,9 +17,11 @@ export function liveCheckOutcomes(kind, entry, route) {
     identity = !product ? 'not-applicable' : (sameHost && id && productId(final, route) === id ? 'matched' : 'mismatch');
     const searchPath = url => url.pathname.replace(/\/$/, '');
     if (product ? identity === 'matched' : sameHost && searchPath(requested) === searchPath(final)) {
-      const scored = product ? entry.panel?.state === 'scored' : entry.numericBadges > 0;
+      const scored = product ? entry.panel?.state === 'scored' && entry.panel.visible !== false : entry.numericBadges > 0;
       extraction = scored ? 'accepted' : 'unverified';
-      scoring = scored ? 'scored' : 'unscored';
+      scoring = scored ? 'scored' : product && entry.panel?.state === 'not-food' ? 'not-food'
+        : kind === 'cart' && entry.badges === 0 && !entry.cartSummary ? 'no-cart-rating-observed'
+          : 'unscored';
     } else {
       scoring = 'wrong-page';
     }

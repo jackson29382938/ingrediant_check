@@ -21,22 +21,23 @@ function worker(initial, answer, { permission = true, session = null, keepPause 
   const data = structuredClone(initial);
   const calls = [];
   const event = { addListener() {} };
-  let onMessage = null;
+  let onMessage = null, onPermissionRemoved;
+  const storageListeners = [];
   const sandbox = {
     console, URL, URLSearchParams, AbortSignal, AbortController, setTimeout, clearTimeout,
     fetch: async (url, options) => {
       const body = JSON.parse(options.body);
       calls.push({ url, options, body });
-      return answer(body, calls.length);
+      return answer(body, calls.length, options);
     },
     chrome: {
       runtime: { id: 'ext', getManifest: () => ({ version: '1.0.0' }), getURL: p => `chrome-extension://ext/${p}`,
         sendMessage: async () => ({ ok: true }), getContexts: async () => [], onMessage: { addListener(fn) { onMessage = fn; } }, onStartup: event, onInstalled: event },
-      permissions: { contains: async origins => (typeof permission === 'function' ? permission() : permission) && origins.origins.includes('https://openrouter.ai/*') },
+      permissions: { onRemoved: { addListener(fn) { onPermissionRemoved = fn; } }, contains: async origins => (typeof permission === 'function' ? permission() : permission) && origins.origins.includes('https://openrouter.ai/*') },
       offscreen: { createDocument: async () => {} },
       alarms: { create() {}, clear() {}, onAlarm: event },
       action: { setBadgeText() {}, setBadgeBackgroundColor() {}, setBadgeTextColor() {}, getBadgeText: async () => '' },
-      storage: { onChanged: { addListener() {} }, local: {
+      storage: { onChanged: { addListener(fn) { storageListeners.push(fn); } }, local: {
         async get(keys) { return structuredClone(keys == null ? data : Object.fromEntries([].concat(keys).map(k => [k, data[k]]))); },
         async set(values) { Object.assign(data, structuredClone(values)); },
         async remove(keys) { for (const k of [].concat(keys)) delete data[k]; },
@@ -50,7 +51,14 @@ function worker(initial, answer, { permission = true, session = null, keepPause 
   loadWorker(vm, context);
   if (!keepPause) context.AIR.aiWorker.resetBackoff();
   context.AIR.aiWorker.setGap(0);
-  return { data, calls, // Replies come from the worker's own realm; a JSON round trip makes them comparable with deepEqual.
+  return { data, calls,
+    change(key, newValue) {
+      const oldValue = data[key];
+      data[key] = newValue;
+      for (const listener of storageListeners) listener({ [key]: { oldValue, newValue } }, 'local');
+    },
+    removePermission() { onPermissionRemoved({ origins: ['https://openrouter.ai/*'] }); },
+    // Replies come from the worker's own realm; a JSON round trip makes them comparable with deepEqual.
     send: (msg, sender) => new Promise(resolve => { if (onMessage(msg, sender, value => resolve(value === undefined ? value : JSON.parse(JSON.stringify(value)))) !== true) resolve(undefined); }) };
 }
 
@@ -244,4 +252,26 @@ test('the key check reports success, and the key lives in one storage key that n
   assert.ok(!JSON.stringify(P.exportPayload({ ...on })).includes(KEY));
   assert.ok(P.SHARING_KEYS.includes('aiRatings') && P.SHARING_KEYS.includes('aiLabels'), 'a settings file never turns AI help on');
   assert.deepEqual([P.TOGGLE_DEFAULTS.aiRatings, P.TOGGLE_DEFAULTS.aiLabels], [false, false]);
+});
+
+test('revoking consent aborts an in-flight OpenRouter response and discards it', async () => {
+  for (const [revoke, reason] of [
+    [w => w.change('aiRatings', false), 'not-enabled'],
+    [w => w.change('enabled', false), 'paused'],
+    [w => w.change('openrouterKey', ''), 'key-changed'],
+    [w => w.removePermission(), 'no-permission'],
+  ]) {
+    let start;
+    const started = new Promise(resolve => { start = resolve; });
+    const w = worker(on, (_body, _count, { signal }) => new Promise(resolve => {
+      start(signal);
+      signal.addEventListener('abort', () => resolve(ratingsReply([])), { once: true });
+    }));
+    const response = w.send({ type: 'aiRateIngredients', names: ['zorbex'] }, amazonTab);
+    const signal = await started;
+    revoke(w);
+    assert.equal(signal.aborted, true, reason);
+    assert.equal((await response).reason, reason);
+    assert.equal(w.calls.length, 1);
+  }
 });

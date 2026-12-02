@@ -19,3 +19,15 @@ test('live checks separate page reachability from identity and scoring', async (
   assert.equal(liveCheckOutcomes('search', { ...search, numericBadges: 1 }).ok, true);
   assert.equal(liveCheckOutcomes('search', { ...search, finalUrl: 'https://www.walmart.com/', numericBadges: 1 }).ok, false);
 });
+
+test('expanded live checks require visible ratings and distinguish empty carts', async () => {
+  const { liveCheckOutcomes } = await import('../scripts/live-check-outcomes.mjs');
+  const product = 'https://www.target.com/p/-/A-85793926';
+  const entry = { url: product, finalUrl: product, status: 200 };
+  const route = /\/p\/.*A-(\d+)\/?$/;
+  assert.equal(liveCheckOutcomes('product', { ...entry, panel: { state: 'scored', visible: false } }, route).ok, false);
+  assert.equal(liveCheckOutcomes('product', { ...entry, panel: { state: 'not-food' } }, route).scoring, 'not-food');
+  const cart = { url: 'https://www.target.com/cart', finalUrl: 'https://www.target.com/cart', status: 200, badges: 0, numericBadges: 0 };
+  assert.equal(liveCheckOutcomes('cart', cart, route).scoring, 'no-cart-rating-observed');
+  assert.equal(liveCheckOutcomes('cart', { ...cart, badges: 1, numericBadges: 1 }, route).ok, true);
+});

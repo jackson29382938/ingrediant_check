@@ -4,6 +4,7 @@
 //   NODE_PATH=<dir with playwright> HARNESS_CHROME=<Chrome for Testing> node scripts/live-check.mjs amazon target
 //   options: --out <dir> (screenshots + report.json), --headed, --wait <seconds for search scoring>
 //
+// Pass --extended to cover more public Amazon, Walmart, and Target routes.
 // For each store it opens a search results page and a food product page (the first product link found on
 // the search page, or a known product), waits for the extension, and records what it did: the product
 // panel's state, how many score badges are on the results, and whether the store answered with a bot
@@ -55,24 +56,46 @@ const context = await pw.chromium.launchPersistentContext(profile, {
   args: [`--disable-extensions-except=${root}`, `--load-extension=${root}`, ...(args.includes('--headed') ? [] : ['--headless=new']), ...(process.env.HTTPS_PROXY ? ['--disable-http2'] : [])],
 });
 const report = {};
+const extended = args.includes('--extended');
+const EXTRA = {
+  amazon: [
+    ['home', '/', 'browse'], ['grocery', '/b?node=16310101', 'browse'],
+    ['best-sellers', '/gp/bestsellers/grocery', 'browse'], ['fresh', '/fresh', 'browse'],
+    ['kefir', '/dp/B00LOAW7U6', 'product'], ['cart', '/gp/cart/view.html', 'cart'],
+  ],
+  walmart: [
+    ['home', '/', 'browse'], ['grocery', '/cp/food/976759', 'browse'],
+    ['pantry', '/cp/pantry/976794', 'browse'], ['deals', '/shop/deals', 'browse'],
+    ['oats', '/ip/10314926', 'product'], ['chips', '/ip/10450115', 'product'],
+    ['cart', '/cart', 'cart'],
+  ],
+  target: [
+    ['home', '/', 'browse'], ['grocery', '/c/grocery/-/N-5xt1a', 'browse'],
+    ['frozen-meat', '/c/frozen-meat-poultry-seafood/-/N-5xsz5', 'browse'], ['deals', '/c/top-deals/-/N-4xw74', 'browse'],
+    ['oats', '/p/-/A-85793926', 'product'], ['store-brand-oats', '/p/-/A-79364857', 'product'],
+    ['cart', '/cart', 'cart'],
+  ],
+};
 
 async function snapshot(page) {
   return page.evaluate(() => {
     const host = document.getElementById('air-score-panel');
-    const badges = [...document.querySelectorAll('.air-badge')];
+    const visible = el => el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+    const badges = [...document.querySelectorAll('.air-badge, .air-cart-badge')].filter(visible);
     return {
       title: document.title.slice(0, 90),
       text: (document.body && document.body.innerText || '').slice(0, 4000),
-      panel: host ? { state: host.dataset.airState || '', connected: host.isConnected } : null,
+      panel: host ? { state: host.dataset.airState || '', connected: host.isConnected, visible: visible(host) } : null,
       badges: badges.length,
       numericBadges: badges.filter(b => /^\d+$/.test((b.textContent || '').trim())).length,
+      cartSummary: document.querySelector('.air-cart-summary')?.innerText || '',
       badgeValues: badges.slice(0, 12).map(b => (b.textContent || '').trim()),
       hasTiles: document.querySelectorAll('[data-asin], [data-test*="ProductCard"], [data-testid*="product"], [data-item-id], [class*="product-tile"], [data-automation-id*="product"]').length,
     };
   });
 }
 
-async function visit(name, label, url) {
+async function visit(name, label, url, kind = label) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`.slice(0, 200)));
@@ -84,7 +107,7 @@ async function visit(name, label, url) {
     await page.waitForTimeout(6000);
     const initial = await snapshot(page);
     const canCheck = res?.ok() && !CHALLENGE.test(initial.title + ' ' + initial.text.slice(0, 1500));
-    if (canCheck && label === 'search') {
+    if (canCheck && (kind === 'search' || kind === 'browse')) {
       // Scroll the way a reader does, so results below the fold are seen and scored.
       for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(1200); }
       for (let t = 0; t < wait; t += 3000) {
@@ -93,13 +116,16 @@ async function visit(name, label, url) {
         if (t > 9000 && s.numericBadges >= 6) break;
       }
     } else if (canCheck) {
-      await page.waitForTimeout(16000);
+      await page.waitForFunction(() => ['scored', 'not-food', 'fail'].includes(document.getElementById('air-score-panel')?.dataset.airState)
+        || !!document.querySelector('.air-cart-summary'), null, { timeout: kind === 'cart' ? 5000 : 16000 }).catch(() => {});
     }
     const snap = await snapshot(page);
     entry.finalUrl = page.url();
     entry.title = snap.title;
     entry.challenge = CHALLENGE.test(snap.title + ' ' + snap.text.slice(0, 1500));
     entry.panel = snap.panel;
+    entry.kind = kind;
+    entry.cartSummary = snap.cartSummary;
     entry.badges = snap.badges;
     entry.numericBadges = snap.numericBadges;
     entry.badgeValues = snap.badgeValues;
@@ -110,12 +136,12 @@ async function visit(name, label, url) {
   } catch (e) {
     entry.error = String(e.message || e).slice(0, 200);
   }
-  Object.assign(entry, liveCheckOutcomes(label, entry, SITES[name].product));
+  Object.assign(entry, liveCheckOutcomes(kind, entry, SITES[name].product));
   report[name] = report[name] || {};
   report[name][label] = entry;
   fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
   console.error(`${name}/${label}: HTTP ${entry.status || 'unavailable'} (${entry.transport}), ${entry.scoring}, ${entry.numericBadges || 0} numeric badges, panel ${entry.panel?.state || 'none'}${entry.error ? `; ${entry.error}` : ''}`);
-  const firstLink = label === 'search' && entry.transport === 'reachable' && entry.scoring !== 'wrong-page' ? await page.evaluate(({ sel, rx, relevant }) => {
+  const firstLink = kind === 'search' && entry.transport === 'reachable' && entry.scoring !== 'wrong-page' ? await page.evaluate(({ sel, rx, relevant }) => {
     const re = new RegExp(rx);
     const matchesProduct = link => link.origin === location.origin && re.test(link.pathname);
     const relevantText = relevant ? new RegExp(relevant, 'i') : null;
@@ -152,6 +178,10 @@ for (const name of stores.length ? stores : Object.keys(SITES)) {
   report[name].productUrl = target || '';
   if (target) await visit(name, 'product', target);
   else report[name].product = { ...liveCheckOutcomes('product', {}, site.product), error: 'no product link found on the search page and none known' };
+  if (extended) for (const [label, route, kind] of EXTRA[name] || []) {
+    const url = new URL(route, site.search).href;
+    if (url !== report[name].product?.url && url !== report[name].product?.finalUrl) await visit(name, label, url, kind);
+  }
 }
 await context.close();
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));

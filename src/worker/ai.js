@@ -128,18 +128,41 @@
     return 'unavailable';
   }
 
+  const activeRequests = new Set();
+  function cancelRequests(reason, toggle) {
+    for (const request of activeRequests) {
+      if (!toggle || request.toggle === toggle) request.controller.abort(reason);
+    }
+  }
+
+  chrome.storage.onChanged?.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes.enabled?.newValue === false) cancelRequests('paused');
+    if (changes[KEY]) cancelRequests('key-changed');
+    if (changes.aiRatings?.newValue === false) cancelRequests('not-enabled', 'aiRatings');
+    if (changes.aiLabels?.newValue === false) cancelRequests('not-enabled', 'aiLabels');
+  });
+  chrome.permissions?.onRemoved?.addListener(({ origins }) => {
+    if (origins?.some(origin => PERMISSION.origins.includes(origin))) cancelRequests('no-permission');
+  });
+
   // -> { ok: true, text } | { ok: false, reason }
   async function complete(toggle, key, body) {
     if (Date.now() < await pausedUntil()) return { ok: false, reason: 'rate-limited' };
+    const controller = new AbortController();
+    const request = { controller, toggle };
+    activeRequests.add(request);
+    const cancelled = () => ({ ok: false, reason: controller.signal.reason });
     // Work may have waited behind another request. Check again before every outbound payload.
     const send = async payload => {
       const current = await config(toggle);
+      if (controller.signal.aborted) return { blocked: cancelled() };
       if (!current.ok) return { blocked: current };
       if (current.key !== key) return { blocked: { ok: false, reason: 'key-changed' } };
       const res = await fetch(ENDPOINT, {
         method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}`, 'X-Title': 'Ingredient Check' },
-        body: JSON.stringify(payload), signal: AbortSignal.timeout(TIMEOUT_MS),
+        body: JSON.stringify(payload), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(TIMEOUT_MS)]),
       });
       return { status: res.status, retryAfter: res.headers && res.headers.get && res.headers.get('retry-after'), json: res.ok ? await res.json() : null };
     };
@@ -152,13 +175,16 @@
         res = await send(plain);
         if (res.blocked) return res.blocked;
       }
+      if (controller.signal.aborted) return cancelled();
       if (!res.json) return { ok: false, reason: failure(res.status, res.retryAfter) };
       const content = res.json.choices && res.json.choices[0] && res.json.choices[0].message && res.json.choices[0].message.content;
       const text = typeof content === 'string' ? content
         : Array.isArray(content) ? content.map(part => (part && typeof part.text === 'string' ? part.text : '')).join('') : '';
       return text ? { ok: true, text: text.slice(0, 20000) } : { ok: false, reason: 'unavailable' };
     } catch (e) {
-      return { ok: false, reason: 'unavailable' };
+      return controller.signal.aborted ? cancelled() : { ok: false, reason: 'unavailable' };
+    } finally {
+      activeRequests.delete(request);
     }
   }
 

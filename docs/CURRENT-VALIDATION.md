@@ -1,6 +1,6 @@
 # Current validation
 
-**Source version** 1.29.0. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
+**Source version** 1.29.1. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
 the 1.28.2 baseline. The scoring rules revision is `2026-11-25.1`.
 
 ## Automated verification
@@ -16,7 +16,42 @@ the 1.28.2 baseline. The scoring rules revision is `2026-11-25.1`.
 - Both browser packages build from the same source. Preflight checks the manifest, locale keys,
   vendor assets and schema alignment. Firefox packaging passes WebExtension lint.
 
+## December 2 audit follow-up
+
+The fixes from the November audits were traced against the current release. The table summarizes
+where to verify the original findings and the remaining OpenRouter change.
+
+| Findings | Verification |
+| --- | --- |
+| Queued and in-flight AI consent | Consent is checked before sends and schema retries. In 1.29.1, disabling the relevant switch, pausing, changing the key or revoking permission cancels an in-flight call and discards its response. Worker tests use local response doubles. |
+| OCR confidence, raw fallback and segmentation | Replayed the three original hash-verified photos in the unpacked Library. The noodle photo flagged SO¥ and showed the soy warning after correction and confirmation. The French label stayed unscored. The bilingual crisps photo omitted the duplicate ingredient block. |
+| Source attribution, source date and warning filtering | Tests distinguish AI photo evidence from retailer-page text and preserve the USDA record date through saved and compared evidence. |
+| Walmart rating preferences and shared traffic | Retailer tests exercise both off switches, the speed cap, same-origin session rules, and shared requests between the sort list and badges. |
+| Shortlist race and exports | Tests exercise the shared writer, the final slot, ordering and CSV export. |
+| Tooltip and purchase-history keyboard focus | The browser checks cover the sorted-list hover and the focusable history UI. |
+| Validation, relay budget and batching | Transport and rating outcomes are recorded separately. The UI review uses a searchbox locator. The checked-in Apps Script has a durable hourly counter under a script lock and batches sheet writes. The live status still omitted the template's revision and schema fields. |
+
+The November 25 audit explains why Chrome sync avoids deleting chunks another device may still
+need and why the receiver avoids a second cache of shared product rows.
+
 ## Live-site and service evidence
+
+Run `npm run live-check -- amazon walmart target --extended --wait 6` with Chromium available to
+repeat the public browse, search, product and cart checks. The JSON report separates transport,
+product identity and visible ratings. Carts here are signed out. No purchase or account data was
+used.
+
+| Public pages sampled | December 2 result |
+| --- | --- |
+| Amazon US home, Fresh, grocery, best sellers, search, two product pages and cart | All eight returned HTTP 503. The unpacked-browser fixtures cover Amazon product, listing, populated cart, and order ratings. |
+| Walmart search, grocery and pantry | 20, 9 and 5 visible numeric badges respectively. |
+| Walmart product pages | Three sampled product panels scored. |
+| Walmart home and deals | No numeric rating observed. |
+| Target search and grocery | 13 and 6 visible numeric badges respectively. |
+| Target product pages | Two sampled product panels scored. One additional product URL returned 404 and was replaced in the checker. |
+| Target home, frozen meat and deals | No numeric rating observed. The deals URL redirected to Top Deals. |
+| Target and Walmart carts | No live populated cart was verified. The browser fixtures exercise populated carts. |
+
 
 - On November 21, three prior package images were rerun in Chromium after their SHA-256 digests were
   matched to the original audit. The noodle photo highlighted the uncertain `SO¥` transcription
