@@ -105,8 +105,12 @@
     }
     return out;
   }
+  // A department page (/grocery-household.html, /snacks.html) lists products with the same /p/-/<name>/<id> links as a
+  // search, and showed 40 of them unrated on 2026-12-02. One path segment ending in .html, never the cart.
+  const isBrowsePage = loc => matchesHost(loc.hostname) && /^\/[a-z0-9][a-z0-9-]*\.html$/i.test(loc.pathname)
+    && !/^\/cart\.html$/i.test(loc.pathname) && !productId(loc.href);
   const adapter = { id: 'costco', name: 'Costco', matchesHost, productId, productUrl, productAnchor,
-    isProductPage: loc => !!productId(loc.href), isSearchPage,
+    isProductPage: loc => !!productId(loc.href), isSearchPage, isBrowsePage,
     searchQuery: loc => { try { if (!isSearchPage(loc)) return ''; const u = new URL(loc.href); return u.searchParams.get('keyword') || u.searchParams.get('searchTerm') || ''; } catch { return ''; } },
     readProduct, labelToggle: L.labelToggle, labelName: 'Nutritional Facts', searchTiles };
   root.AIR.storeAdapters = root.AIR.storeAdapters || {}; root.AIR.storeAdapters.costco = adapter;

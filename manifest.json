@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_appName__",
-  "version": "1.29.1",
+  "version": "1.29.2",
   "minimum_chrome_version": "116",
   "description": "__MSG_appDescription__",
   "permissions": [
@@ -1730,7 +1730,37 @@
         "https://www.target.com/b",
         "https://target.com/b",
         "https://www.target.com/b?*",
-        "https://target.com/b?*"
+        "https://target.com/b?*",
+        "https://instacart.com/store/*/storefront",
+        "https://instacart.com/store/*/storefront?*",
+        "https://instacart.com/store/*/collections/*",
+        "https://www.instacart.com/store/*/storefront",
+        "https://www.instacart.com/store/*/storefront?*",
+        "https://www.instacart.com/store/*/collections/*",
+        "https://costco.com/*.html",
+        "https://costco.com/*.html?*",
+        "https://www.costco.com/*.html",
+        "https://www.costco.com/*.html?*",
+        "https://safeway.com/",
+        "https://safeway.com/?*",
+        "https://safeway.com/shop/aisles/*",
+        "https://safeway.com/shop/mf/aisles*",
+        "https://safeway.com/shop/deals*",
+        "https://www.safeway.com/",
+        "https://www.safeway.com/?*",
+        "https://www.safeway.com/shop/aisles/*",
+        "https://www.safeway.com/shop/mf/aisles*",
+        "https://www.safeway.com/shop/deals*",
+        "https://albertsons.com/",
+        "https://albertsons.com/?*",
+        "https://albertsons.com/shop/aisles/*",
+        "https://albertsons.com/shop/mf/aisles*",
+        "https://albertsons.com/shop/deals*",
+        "https://www.albertsons.com/",
+        "https://www.albertsons.com/?*",
+        "https://www.albertsons.com/shop/aisles/*",
+        "https://www.albertsons.com/shop/mf/aisles*",
+        "https://www.albertsons.com/shop/deals*"
       ],
       "run_at": "document_idle",
       "js": [
@@ -1779,7 +1809,9 @@
         "*://*/account*",
         "*://*/orders*",
         "*://*/login*",
-        "*://*/signin*"
+        "*://*/signin*",
+        "*://*.costco.com/cart.html*",
+        "*://costco.com/cart.html*"
       ]
     },
     {

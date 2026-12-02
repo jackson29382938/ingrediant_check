@@ -35,6 +35,23 @@ See [purchase history](PURCHASE-HISTORY.md).
 | Safeway | preview | yes (`src/stores/grocery.js`) | adapter and Chrome fixture checks | Live product page scored in Chrome 2026-10-06; search not testable (see *next five stores*) | safeway.com; readable public labels scored, missing labels remain unknown. |
 | Albertsons | preview | yes (`src/stores/grocery.js`) | adapter and Chrome fixture checks | Live product page scored in Chrome 2026-10-06; search not testable (see *next five stores*) | albertsons.com; readable public labels scored, missing labels remain unknown. |
 
+## Live store walk, 2026-12-02 (1.29.2)
+
+`npm run store-walk -- <store>` (`scripts/store-walk.mjs`) opens a store's home, deals, aisle and search pages, clicks
+into a product from each, and follows a few links at random, recording products shown against ratings drawn, with a
+screenshot per page. It never solves or works around a bot check; a store that answers with one twice is left. Run
+from a cloud address, so most of the large stores were blocked:
+
+| Store | What was reached | Result |
+|---|---|---|
+| Amazon | grocery search, a product clicked from it, Today's Deals | search 17–18 ratings; product scored (23, Nature Valley Protein Granola); Today's Deals had only non-food deals on screen, so no badge is right. Then `/checkpoint/` on every page |
+| Walmart | home only | "Robot or human?" on every other page |
+| Target | nothing | "Quick verification, press & hold" on every page, home included |
+| Instacart | cross-store and store search, product dialogs, store fronts, aisles | **fixed**: all results read "Label unavailable" (page-state key changed) and the product panel sat under the dialog; now 19–35 ratings per search, 9–30 per store front or aisle, panel in the product view (67, Simply Nature Strawberry Preserves) |
+| Kroger | search, a product page | search 22/24 and 24/24 rated; product scored (96, Quaker Old Fashioned Oats). Category and weekly-ad pages never rendered, so they are not claimed |
+| Safeway / Albertsons | home page | **added**: the home page's 112 product links were never rated; now 51 (Safeway) and 22 (Albertsons). Aisles, deals and search were refused (Imperva "Error 15") |
+| Costco | home, a department page | **added**: department pages now carry badges; they read "Label unavailable", as on Costco search (below) |
+
 ## Earlier live check, 2026-10-06 (first five stores)
 
 `npm run live-check -- <store...>` (`scripts/live-check.mjs`) loads the unpacked extension in Chrome for Testing,

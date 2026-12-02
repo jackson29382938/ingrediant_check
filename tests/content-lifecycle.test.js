@@ -809,7 +809,21 @@ test('a product response without a product title never scores or enters the cach
   w.fetches[0].resolve({ ok: true, text: async () => '<html>Robot check</html>' });
   await run;
   assert.equal(w.writes.length, 0);
-  assert.equal(w.h.queue.readings.get('B000000001').outcome, 'unreadable');
+  // A bot check is a refusal, not "no readable ingredients": nothing is kept for the page, the "?" badge
+  // (which says Amazon publishes no list) is not drawn, and it counts toward the rating pause.
+  assert.equal(w.h.queue.readings.has('B000000001'), false);
+  assert.notEqual(w.tile.querySelector('.air-badge')?.textContent, '?');
+  assert.equal(w.h.queue.failStreak, 1);
+});
+
+test("Amazon's /checkpoint/ redirect for a product page is a refusal, not an unreadable product", async () => {
+  const w = setup();
+  const run = w.h.scoreTile(w.tile, 'B000000001', w.h.queue.epoch, w.context.location.href);
+  w.fetches[0].resolve({ ok: true, url: 'https://www.amazon.com/checkpoint/continue?token=v1.x', text: async () => '<html></html>' });
+  await run;
+  assert.equal(w.writes.length, 0);
+  assert.equal(w.h.queue.readings.has('B000000001'), false);
+  assert.equal(w.h.queue.failStreak, 1);
 });
 
 test('old Amazon product DOM during soft navigation cannot score or trigger barcode lookup', () => {

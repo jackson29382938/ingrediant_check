@@ -722,6 +722,7 @@
   }
 
   const abortError = () => Object.assign(new Error('aborted'), { name: 'AbortError' });
+  const blockedError = () => Object.assign(new Error('blocked'), { blocked: true });
 
   // Fetch, read and record one product page, once per results page however many callers ask: a
   // second caller joins the request in flight or gets the finished reading. Any caller's HTTP refusal
@@ -754,10 +755,19 @@
           if (finalUrl.origin !== new URL(location.href).origin || (finalAsin && finalAsin !== asin)) {
             throw new Error('Product redirect does not match the requested product');
           }
+          // Amazon answers a busy client by redirecting the product page to /checkpoint/continue ("Click the
+          // button below to continue shopping", "Check the box to continue"; seen live on 2026-12-02). That is
+          // a refusal, not a product: it counts toward the pause like a 503.
+          if (!finalAsin) { noteTileFailure(); throw blockedError(); }
         }
         const html = await root.AIR.cart.readHtml(res, signal);
         if (stale()) throw abortError();
         const reading = readProductHtml(asin, html);
+        // A page with no product title is a bot check or an error page, never an answer about the product.
+        // It used to be kept as 'unreadable' and drawn as "?" with "Amazon doesn't publish readable ingredients
+        // for this one", which is false, and the next caller on the page was handed the same reading. It is now
+        // a failed request: the badge clears, a later pass asks again, and a run of them pauses rating.
+        if (!reading.real && reading.data?.reason !== 'product-identity-mismatch') { noteTileFailure(); throw blockedError(); }
         recordReading(asin, reading, source);
         queue.failStreak = 0;
         queue.readings.set(asin, reading);
