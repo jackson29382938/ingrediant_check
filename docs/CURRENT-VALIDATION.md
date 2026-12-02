@@ -50,7 +50,8 @@ used.
 | Target search and grocery | 13 and 6 visible numeric badges respectively. |
 | Target product pages | Two sampled product panels scored. One additional product URL returned 404 and was replaced in the checker. |
 | Target home, frozen meat and deals | No numeric rating observed. The deals URL redirected to Top Deals. |
-| Target and Walmart carts | No live populated cart was verified. The browser fixtures exercise populated carts. |
+| Target cart | A fresh signed-out cart containing a sampled oat product displayed a visible 98 badge. |
+| Walmart cart | The direct cart loaded. The sampled product did not expose a usable add-to-cart control during the separate signed-out attempt. The populated-cart browser fixture passed. |
 
 
 - On November 21, three prior package images were rerun in Chromium after their SHA-256 digests were
