@@ -51,8 +51,8 @@
     try { text = (chrome.i18n && chrome.i18n.getMessage(key, args)) || ''; } catch (e) { /* no locale */ }
     return text || fallback.replace(/\$(\d)/g, (m, n) => (args[n - 1] != null ? args[n - 1] : m));
   };
-  const unscoredTail = n => (n === 1 ? t('sortUnscoredTailOne', '1 without a score is at the end.')
-    : t('sortUnscoredTail', '$1 without a score are at the end.', n));
+  const unscoredTail = n => (n === 1 ? t('sortUnscoredTailOne', '1 listing has no score.')
+    : t('sortUnscoredTail', '$1 listings have no score.', n));
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const storageGet = keys => new Promise(resolve => {
     try { chrome.storage.local.get(keys, o => { void chrome.runtime.lastError; resolve(o || {}); }); }

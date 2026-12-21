@@ -153,3 +153,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 }
 
 .comparison-filters{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.comparison-filters summary{cursor:pointer;font-weight:600}.filter-fields{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.filter-fields label{display:flex;gap:6px;align-items:center}.filter-fields input[type=number]{width:90px;padding:5px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--text)}.evidence-note{font-size:11px;color:var(--muted)}
+
+.results-page [hidden] { display: none !important; }
+.title-search { align-items: center; }
+.title-search label:first-child { flex: 1 1 260px; flex-wrap: wrap; }
+.title-search input[type=search] { flex: 1 1 140px; min-width: 0; padding: 7px; border: 1px solid #899693; border-radius: 5px; font: inherit; }

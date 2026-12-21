@@ -877,10 +877,10 @@
     }
   },
   "sortUnscoredTailOne": {
-    "message": "1 without a score is at the end."
+    "message": "1 listing has no score."
   },
   "sortUnscoredTail": {
-    "message": "$FIRST$ without a score are at the end.",
+    "message": "$FIRST$ listings have no score.",
     "placeholders": {
       "first": {
         "content": "$1"
@@ -2198,6 +2198,21 @@
   },
   "filterHeading": {
     "message": "Filter products"
+  },
+  "filterQuery": {
+    "message": "Search product titles"
+  },
+  "filterExact": {
+    "message": "Exact phrase"
+  },
+  "filterAds": {
+    "message": "Hide sponsored listings"
+  },
+  "filterUnit": {
+    "message": "Require price for selected unit"
+  },
+  "sortedNoScores": {
+    "message": "No scores available · comparing prices and ratings"
   },
   "filterMaxPrice": {
     "message": "Maximum price"

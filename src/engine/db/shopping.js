@@ -77,7 +77,24 @@
     const labels = { ingredient: ['warningEvidence_ingredient', 'Ingredient detected'], contains: ['warningEvidence_contains', 'Contains statement'], 'cross-contact': ['warningEvidence_crossContact', 'May contain / shared facility'], advisory: ['warningEvidence_advisory', 'Label advisory'] };
     return labels[type] ? t(...labels[type]) : '';
   }
+  const normalizeTitle = value => String(value || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim();
+  function titleMatches(title, query, exact) {
+    const text = normalizeTitle(title);
+    const input = normalizeTitle(query);
+    const quoted = /^["“](.*)["”]$/.exec(input);
+    if (!exact && !quoted) return input.split(' ').every(word => text.includes(word));
+    const phrase = quoted ? quoted[1].trim() : input;
+    if (!phrase) return true;
+    // Literal, whole phrase: PA6 should not match PA612. Keep punctuation such as PLA+.
+    const word = /[\p{L}\p{N}\p{M}]/u;
+    for (let i = text.indexOf(phrase); i >= 0; i = text.indexOf(phrase, i + 1)) {
+      if ((!i || !word.test(text[i - 1])) && !word.test(text[i + phrase.length] || '')) return true;
+    }
+    return false;
+  }
   function matches(product, filters = {}) {
+    if (filters.hideSponsored && product.sponsored) return false;
+    if (filters.query && !titleMatches(product.title, filters.query, filters.exact)) return false;
     if (filters.maxPrice !== '' && filters.maxPrice != null && (!Number.isFinite(product.listingPrice) || product.listingPrice > Number(filters.maxPrice))) return false;
     if (filters.minScore !== '' && filters.minScore != null && (!Number.isFinite(product.score) || product.score < Number(filters.minScore))) return false;
     const ev = cleanEvidence(product.evidence);

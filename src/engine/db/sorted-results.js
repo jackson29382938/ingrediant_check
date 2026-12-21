@@ -145,6 +145,11 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
     if (!asin && !url) return null;
     const price = Number(raw.listingPrice);
     const unit = raw.unitPrice == null ? NaN : Number(raw.unitPrice);
+    // Detached Amazon results include the hidden ad popover in the heading's textContent.
+    const heading = str(raw.title, 1000).trim();
+    const title = scope.kind === 'amazon'
+      ? heading.replace(/^(?:Sponsored\s*){1,3}You[’']re seeing this ad\b[\s\S]{0,300}?Leave ad feedback\s*/i, '')
+      : heading;
     const { prices, sources } = sanitizeUnitPrices(raw.unitPrices, raw.unitSources);
     const servings = raw.servings == null ? NaN : Number(raw.servings);
     const stars = raw.ratingValue == null ? NaN : Number(raw.ratingValue);
@@ -152,7 +157,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
     const page = Math.round(Number(raw.pageNumber));
     return {
       asin,
-      title: str(raw.title, 400) || `${scope.name} listing`,
+      title: title.slice(0, 400) || `${scope.name} listing`,
       url,
       image: safeUrl(raw.image, { test: scope.imageHost }),
       listingPrice: Number.isFinite(price) && price > 0 && price < 1e6 ? Math.round(price * 100) / 100 : null,
@@ -173,7 +178,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
       reviews: str(raw.reviews, 40),
       reviewCount: Number.isFinite(count) && count >= 0 && count < 1e9 ? count : null,
       bought: str(raw.bought, 60),
-      sponsored: raw.sponsored === true,
+      sponsored: raw.sponsored === true || title !== heading,
       pageNumber: Number.isFinite(page) && page >= 1 && page <= 100 ? page : 1,
       details: str(raw.details, 2600),
       ...(raw.evidence && AIR.db.shopping ? { evidence: AIR.db.shopping.cleanEvidence(raw.evidence) } : {}),

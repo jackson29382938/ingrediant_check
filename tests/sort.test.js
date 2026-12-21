@@ -563,3 +563,24 @@ test('same-day grocery is an explicit food department without weakening other de
   assert.equal(gate.assessSearch({alias:'beauty',query:'cottage cheese'}).ok,false);
   assert.equal(gate.assessSearch({alias:'same-day-grocery-other',query:'running shoes'}).ok,false);
 });
+
+test('title filters match literal phrases and exclude Amazon disclosure text', () => {
+  const shopping = require('../src/engine/db/shopping.js');
+  const [item] = R.sanitizeResults([p('B000000001', null, {
+    title: 'SponsoredSponsored You’re seeing this ad based on the product’s relevance to your search query.Leave ad feedback Black PA6-CF Carbon  Fiber PLA+'
+  })]);
+  assert.equal(item.title, 'Black PA6-CF Carbon  Fiber PLA+');
+  assert.equal(item.sponsored, true);
+  assert.equal(shopping.matches(item, { hideSponsored: true }), false);
+  const match = (query, exact = false) => shopping.matches(item, { query, exact });
+  assert.ok(match('fiber black'));
+  assert.ok(match('"carbon fiber"'));
+  assert.ok(match('PLA+', true));
+  assert.ok(match('“PA6-CF”'));
+  assert.ok(match('""'));
+  assert.equal(match('feedback'), false);
+  assert.equal(match('Black Carbon', true), false);
+  assert.equal(match('"PA6-C"'), false);
+  assert.equal(match('.*', true), false);
+  assert.equal(shopping.matches({title:'PA6-CF20'}, { query: '"PA6-CF"' }), false);
+});

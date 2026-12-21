@@ -132,11 +132,14 @@
     return b;
   }
   const unitEnabled = () => !saved || saved.unitEnabled !== false;
-  const activePreset = () => Object.keys(R.PRESETS).find(id => {
-    if (saved?.priceOnly && ['health', 'balanced', 'valueClean'].includes(id)) return false;
+  let noScores = false;
+  const comparisonOnly = () => !!saved?.priceOnly || noScores;
+  const displayWeights = () => R.sanitizeWeights(weights, { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+  const activePreset = current => Object.keys(R.PRESETS).find(id => {
+    if (comparisonOnly() && ['health', 'balanced', 'valueClean'].includes(id)) return false;
     if (!unitEnabled() && ['unitPrice', 'valueClean'].includes(id)) return false;
-    const p = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !saved?.priceOnly });
-    return R.FACTORS.every(f => p[f] === weights[f]);
+    const p = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+    return R.FACTORS.every(f => p[f] === current[f]);
   }) || 'custom';
 
   // ---------------------------------------------------------------- buttons
@@ -222,7 +225,8 @@
     root.append(buildUnitPicker());
     root.append(buildDepth());
     root.append(buildPriorities());
-    root.append(buildFilters());
+    const moreFilters = buildFilters();
+    root.append(ui.search, moreFilters, ui.filterCount);
     ui.list = node('section', 'result-list');
     ui.list.setAttribute('aria-label', said('sortedListAria', 'Amazon listings ranked by your priorities', 'sortedListAriaStore', '$1 listings ranked by your priorities'));
     root.append(ui.list);
@@ -233,15 +237,22 @@
   function buildFilters() {
     const box = node('details', 'comparison-filters'); box.append(node('summary', '', t('filterHeading', 'Filter products')));
     const fields = node('div', 'filter-fields'); ui.filters = {};
-    for (const [id, key, label, type] of [['maxPrice', 'filterMaxPrice', 'Maximum price', 'number'], ['minScore', 'filterMinScore', 'Minimum score', 'number'], ['complete', 'filterComplete', 'Require label and selected nutrition data', 'checkbox'], ['noMatches', 'filterNoMatches', 'Hide selected warning matches', 'checkbox'], ['includeUnknown', 'filterUnknown', 'Include unknown warning checks', 'checkbox']]) {
+    ui.search = node('div', 'filter-fields title-search');
+    for (const [id, key, label, type] of [
+      ['query', 'filterQuery', 'Search product titles', 'search'],
+      ['exact', 'filterExact', 'Exact phrase', 'checkbox'],
+      ['hideSponsored', 'filterAds', 'Hide sponsored listings', 'checkbox'],
+      ['requireUnit', 'filterUnit', 'Require price for selected unit', 'checkbox'],
+      ['maxPrice', 'filterMaxPrice', 'Maximum price', 'number'], ['minScore', 'filterMinScore', 'Minimum score', 'number'], ['complete', 'filterComplete', 'Require label and selected nutrition data', 'checkbox'], ['noMatches', 'filterNoMatches', 'Hide selected warning matches', 'checkbox'], ['includeUnknown', 'filterUnknown', 'Include unknown warning checks', 'checkbox']]) {
       const row = node('label'), input = node('input'); input.type = type; input.dataset.filter = id;
       if (type === 'number') { input.min = '0'; input.step = id === 'maxPrice' ? '0.01' : '1'; if (id === 'minScore') input.max = '100'; }
       input.addEventListener('input', scheduleRender); ui.filters[id] = { input, row };
-      row.append(node('span', '', t(key, label)), input); fields.append(row);
+      row.append(node('span', '', t(key, label)), input); (id === 'query' || id === 'exact' ? ui.search : fields).append(row);
     }
-    box.append(fields, node('p', 'priority-note', t('filterWarningNote', 'Unknown labels stay separate. Filtering warning matches does not confirm absence of allergens.')));
+    ui.warningNote = node('p', 'priority-note', t('filterWarningNote', 'Unknown labels stay separate. Filtering warning matches does not confirm absence of allergens.'));
+    box.append(fields, ui.warningNote);
     box.append(button('button tertiary', t('filterReset', 'Clear filters'), () => { for (const { input } of Object.values(ui.filters)) { input.value = ''; input.checked = false; } renderList(); }));
-    ui.filterCount = node('p', 'priority-note'); ui.filterCount.setAttribute('role', 'status'); box.append(ui.filterCount); return box;
+    ui.filterCount = node('p', 'priority-note'); ui.filterCount.setAttribute('role', 'status'); return box;
   }
 
   // "Price per" sits above the priorities, always in view: the unit is the first thing a reader wants to
@@ -369,7 +380,7 @@
     for (const id of Object.keys(R.PRESETS)) {
       const b = button('chip', PRESET_TEXT[id](), () => {
         logUi(`preset ${id}`);
-        weights = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !saved?.priceOnly });
+        weights = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
         paintSliders();
         renderList();
         saveWeights();
@@ -392,7 +403,7 @@
       const value = node('output', 'slider-value');
       input.addEventListener('change', () => logUi(`slider ${f}=${input.value}`));
       input.addEventListener('input', () => {
-        weights = R.sanitizeWeights({ ...weights, [f]: Number(input.value) }, { unitEnabled: unitEnabled(), healthEnabled: !saved?.priceOnly });
+        weights = R.sanitizeWeights({ ...displayWeights(), [f]: Number(input.value) }, { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
         paintSliders();
         scheduleRender();
         saveWeights();
@@ -407,18 +418,18 @@
     return box;
   }
 
-  function paintSliders() {
+  function paintSliders(current = displayWeights()) {
     for (const f of R.FACTORS) {
       const s = ui.sliders[f];
-      s.row.hidden = (f === 'unitPrice' && !unitEnabled()) || (f === 'health' && saved?.priceOnly);
+      s.row.hidden = (f === 'unitPrice' && !unitEnabled()) || (f === 'health' && comparisonOnly());
       s.name.textContent = FACTOR_TEXT[f]();   // per ounce or per 100 g, once the list's store is known
-      if (document.activeElement !== s.input) s.input.value = String(weights[f]);
-      s.value.textContent = String(weights[f]);
+      if (document.activeElement !== s.input) s.input.value = String(current[f]);
+      s.value.textContent = String(current[f]);
     }
-    const active = activePreset();
+    const active = activePreset(current);
     for (const b of ui.presets.children) {
       b.setAttribute('aria-pressed', String(b.dataset.preset === active));
-      b.hidden = (['unitPrice', 'valueClean'].includes(b.dataset.preset) && !unitEnabled()) || (!!saved?.priceOnly && ['health', 'balanced', 'valueClean'].includes(b.dataset.preset));
+      b.hidden = (['unitPrice', 'valueClean'].includes(b.dataset.preset) && !unitEnabled()) || (comparisonOnly() && ['health', 'balanced', 'valueClean'].includes(b.dataset.preset));
       b.textContent = PRESET_TEXT[b.dataset.preset]();
     }
     ui.title.textContent = HEADING_TEXT[active]();
@@ -521,7 +532,7 @@
 
   function chipFor(product) {
     const score = node('div', 'score');
-    if (!saved?.priceOnly && typeof product.score === 'number') {
+    if (!comparisonOnly() && typeof product.score === 'number') {
       const care = !!product.category && product.category !== 'food';
       const c = care ? AIR.db.theme.neutral() : BAND_COLOR(product.score);
       const chip = node('span', 'score-chip', String(product.score));
@@ -584,7 +595,7 @@
       heading.append(link);
     } else heading.append(product.title || `${scope().name} listing`);
     content.append(heading);
-    if (!saved?.priceOnly) content.append(chipFor(product));
+    if (!comparisonOnly()) content.append(chipFor(product));
 
     const facts = node('div', 'facts');
     if (unitEnabled()) {
@@ -630,7 +641,7 @@
     swap.hidden = true;
     content.append(swap);
 
-    if (!saved?.priceOnly && typeof product.score === 'number') {
+    if (!comparisonOnly() && typeof product.score === 'number') {
       const details = node('details', 'why-details');
       details.append(node('summary', '', t('sortedWhyHead', 'Why it scored $1', product.score)));
       details.append(whyList(product.why));
@@ -646,7 +657,7 @@
   function viewFor(product) {
     const key = product.asin || product.url;
     const palette = (AIR.db.theme && AIR.db.theme.state && AIR.db.theme.state.palette) || 'default';
-    const sig = `${!!saved?.priceOnly}|${unitEnabled()}|${unit()}|${store().key}|${palette}|${JSON.stringify(product)}`;
+    const sig = `${comparisonOnly()}|${unitEnabled()}|${unit()}|${store().key}|${palette}|${JSON.stringify(product)}`;
     const held = views.get(key);
     if (held && held.sig === sig) return held;
     const view = { ...makeProduct(product), sig };
@@ -666,9 +677,16 @@
     hideWhy();
     // Re-checked on read too: session storage is shared with every extension page.
     const items = R.sanitizeResults(saved && saved.items, scope());
-    if (saved?.priceOnly) weights = R.sanitizeWeights(weights, {unitEnabled:unitEnabled(), healthEnabled:false});
-    for (const id of ['health', 'balanced', 'valueClean']) { const b = ui.presets.querySelector(`[data-preset="${id}"]`); if (b) b.hidden = !!saved?.priceOnly || (id === 'valueClean' && !unitEnabled()); }
     const loading = !!(saved && saved.loading);
+    noScores = !loading && items.length > 0 && !items.some(item => Number.isFinite(item.score));
+    const current = displayWeights();
+    paintSliders(current);
+    ui.filterCount.textContent = '';
+    ui.filters.requireUnit.row.hidden = !unitEnabled();
+    for (const key of ['minScore', 'complete', 'noMatches', 'includeUnknown']) {
+      ui.filters[key].row.hidden = comparisonOnly();
+    }
+    ui.warningNote.hidden = comparisonOnly();
     ui.back.hidden = !R.sanitizeSourceUrl(saved && saved.sourceUrl);
     ui.back.textContent = said('sortedBack', 'Back to Amazon search', 'sortedBackStore', 'Back to $1 search');
     ui.list.setAttribute('aria-label', said('sortedListAria', 'Amazon listings ranked by your priorities', 'sortedListAriaStore', '$1 listings ranked by your priorities'));
@@ -710,15 +728,16 @@
     const filters = Object.fromEntries(Object.entries(ui.filters).map(([key, { input }]) => [key, input.type === 'checkbox' ? input.checked : input.value]));
     filters.unknown = filters.includeUnknown ? 'include' : 'exclude';
     filters.warningProfile = currentWarningProfile;
-    for (const [key, { row }] of Object.entries(ui.filters)) row.hidden = !!saved?.priceOnly && key !== 'maxPrice';
-    if (saved?.priceOnly) { filters.minScore = ''; filters.complete = false; filters.noMatches = false; }
-    const eligible = AIR.db.shopping ? items.filter(product => AIR.db.shopping.matches(product, filters)) : items;
-    const ranked = R.rank(eligible, weights, { unitEnabled: unitEnabled(), family: family(), healthEnabled: !saved?.priceOnly });
-    const paretoKeys = new Set(!saved?.priceOnly && unitEnabled() && eligible.length >= 2 && typeof R.paretoFront === 'function'
+    if (comparisonOnly()) { filters.minScore = ''; filters.complete = false; filters.noMatches = false; }
+    const eligible = items.filter(product =>
+      (!filters.requireUnit || !unitEnabled() || U.priceIn(product, family()) != null) &&
+      (!AIR.db.shopping || AIR.db.shopping.matches(product, filters)));
+    const ranked = R.rank(eligible, current, { unitEnabled: unitEnabled(), family: family(), healthEnabled: !comparisonOnly() });
+    const paretoKeys = new Set(!comparisonOnly() && unitEnabled() && eligible.length >= 2 && typeof R.paretoFront === 'function'
       ? R.paretoFront(eligible, { family: family() }).map(p => p.asin || p.url) : []);
     ui.filterCount.textContent = eligible.length === items.length ? '' : t('filterCount', '$1 of $2 products match. Clear filters to show all.', eligible.length, items.length);
-    const multi = R.FACTORS.filter(f => weights[f] > 0).length > 1;
-    ui.subtitle.textContent = saved?.priceOnly ? t('sortedSubtitlePriceOnly', '$1 listings · price comparison only; no ingredient lookups', items.length) : loading
+    const multi = R.FACTORS.filter(f => current[f] > 0).length > 1;
+    ui.subtitle.textContent = noScores && !saved?.priceOnly ? t('sortedNoScores', 'No scores available · comparing prices and ratings') : saved?.priceOnly ? t('sortedSubtitlePriceOnly', '$1 listings · price comparison only; no ingredient lookups', items.length) : loading
       ? t('sortedSubtitleLoading', '$1 listings so far · still loading', items.length)
       : t('sortedSubtitleDone', '$1 listings · scored on your computer with your settings', items.length);
     const shown = new Set();
@@ -738,7 +757,7 @@
       const missingText = missing.map(f => MISSING_TEXT[f]()).join(', ');
       if (view.missing.textContent !== missingText) view.missing.textContent = missingText;
       view.missing.hidden = !missing.length;
-      const topSwap = (!saved?.priceOnly && typeof product.score === 'number' && product.score < 60 && AIR.db.shopping?.cleanerSwaps)
+      const topSwap = (!comparisonOnly() && typeof product.score === 'number' && product.score < 60 && AIR.db.shopping?.cleanerSwaps)
         ? AIR.db.shopping.cleanerSwaps(product, eligible, { minGain: 15, limit: 1, family: family() })[0] : null;
       const nextSwapKey = topSwap ? JSON.stringify([topSwap.product.url, topSwap.product.title, topSwap.scoreDelta]) : '';
       if (view.swapKey !== nextSwapKey) {

@@ -862,10 +862,10 @@
     }
   },
   "sortUnscoredTailOne": {
-    "message": "1 Angebot ohne Bewertung steht am Ende."
+    "message": "1 Angebot ohne Bewertung."
   },
   "sortUnscoredTail": {
-    "message": "$FIRST$ Angebote ohne Bewertung stehen am Ende.",
+    "message": "$FIRST$ Angebote ohne Bewertung.",
     "placeholders": {
       "first": {
         "content": "$1"
@@ -2198,6 +2198,21 @@
   },
   "filterHeading": {
     "message": "Produkte filtern"
+  },
+  "filterQuery": {
+    "message": "Produkttitel durchsuchen"
+  },
+  "filterExact": {
+    "message": "Exakte Wortfolge"
+  },
+  "filterAds": {
+    "message": "Gesponserte Angebote ausblenden"
+  },
+  "filterUnit": {
+    "message": "Preis für gewählte Einheit erforderlich"
+  },
+  "sortedNoScores": {
+    "message": "Keine Bewertungen verfügbar · Vergleich nach Preis und Kundenbewertung"
   },
   "filterMaxPrice": {
     "message": "Höchstpreis"

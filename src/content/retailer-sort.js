@@ -76,8 +76,8 @@
     try { chrome.runtime.sendMessage(msg, r => { void chrome.runtime.lastError; resolve(r); }); }
     catch (e) { resolve(undefined); }
   });
-  const unscoredTail = n => (n === 1 ? t('sortUnscoredTailOne', '1 without a score is at the end.')
-    : t('sortUnscoredTail', '$1 without a score are at the end.', n));
+  const unscoredTail = n => (n === 1 ? t('sortUnscoredTailOne', '1 listing has no score.')
+    : t('sortUnscoredTail', '$1 listings have no score.', n));
   const logAction = (where, what) => send({ type: 'logAction', where, what });
 
   // ------------------------------------------------------------------ one listing
