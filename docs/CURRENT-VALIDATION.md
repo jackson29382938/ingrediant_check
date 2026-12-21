@@ -29,10 +29,35 @@ where to verify the original findings and the remaining OpenRouter change.
 | Walmart rating preferences and shared traffic | Retailer tests exercise both off switches, the speed cap, same-origin session rules, and shared requests between the sort list and badges. |
 | Shortlist race and exports | Tests exercise the shared writer, the final slot, ordering and CSV export. |
 | Tooltip and purchase-history keyboard focus | The browser checks cover the sorted-list hover and the focusable history UI. |
-| Validation, relay budget and batching | Transport and rating outcomes are recorded separately. The UI review uses a searchbox locator. The checked-in Apps Script has a durable hourly counter under a script lock and batches sheet writes. The live status still omitted the template's revision and schema fields. |
+| Validation, relay budget and batching | Transport and rating outcomes are recorded separately. The UI review uses a searchbox locator. The checked-in Apps Script has a durable hourly counter under a script lock and batches sheet writes. A live status check on 2026-12-10 returned `diagnosticsSchema: 2`, `accounts: true`, `history: true`, `historySchema: 1` and `historyCapacity: 10000`, but omitted `schemaVersion` and `scriptRevision`, which the checked-in template returns. This confirms deployment/template drift; it does not verify signed-in account or history round trips. |
 
 The November 25 audit explains why Chrome sync avoids deleting chunks another device may still
 need and why the receiver avoids a second cache of shared product rows.
+
+The configured Apps Script deployment still needs an owner-side update to the checked-in
+`docs/apps-script.gs` template. After redeployment, verify the live response reports
+`schemaVersion: 2` and `scriptRevision: 2026-11-25.1`; then separately validate authenticated
+account and history flows with a dedicated test account. Do not treat the public liveness response
+as evidence that those flows work.
+
+## December 10 verification
+
+On source commit `97455975c6faba4d927c8cd91b066b416d667142`, `npm test`,
+`npm run test:coverage`, `npm run lint`, `npm run preflight`, `npm run pack`, and the complete
+`npm run harness:ci` passed. The harness used Playwright 1.63 with Chromium 153 and exercised the
+unpacked extension, including the service worker and real extension pages, against local fixtures
+without retailer network access. The deployed website at `https://ingrediantcheck-website.vercel.app/`
+also passed its production check across seven pages, light/dark themes and 390/1280px viewports,
+including production headers, navigation, links and image checks.
+
+The signed-out public retailer check used `npm run live-check` for `amazon walmart target` with
+`--extended --wait 6`. It did not sign in or bypass challenge pages.
+
+| Store | December 10 result |
+|---|---|
+| Amazon | The organic-oats search showed 21 numeric badges. The sampled product and expanded public routes redirected to Amazon's checkpoint page (HTTP 200); the checker reported identity mismatch and did not score them. Product-page behavior therefore remains unverified in this run. |
+| Walmart | Search, product, grocery, pantry, deals, chips and cart routes returned challenge pages (HTTP 200) and were reported blocked. The home page was reachable but unscored. No challenge was bypassed. |
+| Target | Both sampled product pages scored. Search, home, grocery, frozen-meat and deals pages were reachable but showed no numeric badges; no cart rating was observed. |
 
 ## Live-site and service evidence
 
