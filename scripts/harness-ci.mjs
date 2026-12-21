@@ -412,7 +412,7 @@ async function run() {
         // Why it scored: from the saved product reading; a bare saved score has no reasons; no raw card text.
         || !(by.B0SORT0003.why && by.B0SORT0003.why.plus.some(r => /organic/i.test(r.why) && r.c > 0))
         || by.B0SORT0006.why !== null || items.some(r => 'details' in r)
-        || !/3 without a score are at the end/.test(run.final.status)) {
+        || !/3 listings have no score/.test(run.final.status)) {
         throw new Error(`list sent: ${JSON.stringify({ items, status: run.final.status })}`);
       }
       // productsLookup is the badge pass asking the worker (it answers from the shared database only when that is
