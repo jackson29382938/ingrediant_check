@@ -699,7 +699,13 @@
       category: data.supplementFacts ? 'supplement' : undefined, supplement_facts: data.supplementFacts, nutrition: data.nutrition, ingredients_text: data.text, advisory_text: data.advisoryText,
     };
     const result = root.AIR.engine.score(input, state.prefs);
-    return { outcome: unreadable(result) ? 'low-coverage' : 'scored', real, food, data, input, result };
+    // Keep the warning choices and capture time from the original read, even when a
+    // later sort reuses this reading after the user changed their preferences.
+    const outcome = unreadable(result) ? 'low-coverage' : 'scored';
+    const evidence = outcome === 'scored' ? root.AIR.db.shopping?.evidence(result, {
+      source: data.via || 'page', capturedAt: Date.now(), prefs: state.prefs,
+    }) : null;
+    return { outcome, real, food, data, input, result, evidence };
   }
 
   // Keep what a reading found: the product data (p:) whenever the page was real, and the weighted

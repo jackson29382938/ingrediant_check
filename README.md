@@ -16,7 +16,7 @@ Scoring runs on your computer.
 ![Firefox 142+](https://img.shields.io/badge/Firefox-142%2B-2f7d4f)
 ![Runtime dependencies: none](https://img.shields.io/badge/runtime%20dependencies-none-2f7d4f)
 
-### [Download the latest release](https://github.com/jackson29382938/ingrediant_check/releases/latest)  ·  [Explore all features →](https://ingrediantcheck-website.vercel.app/#install)
+### [Download the latest release](https://github.com/jackson29382938/ingrediant_check/releases/latest)  ·  [Explore all features →](https://ingrediantcheck-website.vercel.app/features)
 
 [Install](#installation) ·
 [Features](#features-and-examples) ·
@@ -54,7 +54,7 @@ their existing rules. Missing label evidence stays unavailable. See [the rubric 
 | 🔎 | **Search results** | A small score on each food listing, with the reason on hover |
 | 🛒 | **Carts** | A score on each item and the **cart average** |
 | ↕️ | **Sort by score or unit price** | Extra entries in Amazon's *Sort by* menu, and a side panel to rank and re-weight the list |
-| 🎯 | **Your goals** | 20 goals you can combine, plus allergen, diet and avoid-list warnings that never change the score |
+| 🎯 | **Your goals** | 20 goals you can combine, plus allergen, diet and avoid-list warnings that never change a food score |
 | 📈 | **Purchase history** *(opt-in preview)* | Monthly trends from the Amazon.com orders you actually made |
 
 Scoring is local and open: [how a score is built](https://ingrediantcheck-website.vercel.app/scoring) · [what is sent and when](docs/PRIVACY.md).
@@ -229,7 +229,7 @@ the **Everything** settings level; the appearance example uses dark mode. Click 
 | **Allergen and diet warnings**<br><a href="docs/screenshots/allergen-warnings.png"><img src="docs/screenshots/allergen-warnings.png" alt="Allergen and diet warnings" width="330" height="269"></a><br>Choose warning flags independently of score weights. | **Your own avoid list**<br><a href="docs/screenshots/avoid-list.png"><img src="docs/screenshots/avoid-list.png" alt="Your own avoid list" width="297" height="270"></a><br>Comma-separated palm oil and natural flavors are counted as two entries. |
 | **Fine-tune scoring weights**<br><a href="docs/screenshots/scoring-weights.png"><img src="docs/screenshots/scoring-weights.png" alt="Fine-tune scoring weights" width="192" height="270"></a><br>Filter categories and adjust individual rule weights. | **Label photos and barcodes**<br><a href="docs/screenshots/label-reading.png"><img src="docs/screenshots/label-reading.png" alt="Label photos and barcodes" width="330" height="135"></a><br>Control local OCR and optional Open Food Facts lookup. |
 | **Search and unit-price sorting**<br><a href="docs/screenshots/search-sorting.png"><img src="docs/screenshots/search-sorting.png" alt="Search and unit-price sorting" width="185" height="270"></a><br>Choose comparison limits and how to handle missing unit prices. | **Cache, speed and freshness**<br><a href="docs/screenshots/cache-and-speed.png"><img src="docs/screenshots/cache-and-speed.png" alt="Cache, speed and freshness" width="267" height="270"></a><br>Adjust saved-score reuse, refresh behavior and request pace. |
-| **Dark mode and score palettes**<br><a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Dark mode and score palettes" width="330" height="160"></a><br>Choose a theme, colour-blind-safe palette and accent. | **[Explore all features →](https://ingrediantcheck-website.vercel.app/#install)**<br>Screenshots, the scoring method, store coverage, an install guide and an FAQ on the website. |
+| **Dark mode and score palettes**<br><a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Dark mode and score palettes" width="330" height="160"></a><br>Choose a theme, colour-blind-safe palette and accent. | **[Explore all features →](https://ingrediantcheck-website.vercel.app/features)**<br>Screenshots, the scoring method, store coverage, an install guide and an FAQ on the website. |
 
 ## Which stores work?
 

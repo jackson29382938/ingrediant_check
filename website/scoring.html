@@ -18,12 +18,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
     <nav aria-label="Main navigation"><a href="/">Home</a><a href="/features">Features</a><a href="/scoring" aria-current="page">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a></nav>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
 
     <div class="page-head">
       <p class="eyebrow">Scoring</p>
@@ -48,7 +49,7 @@
 
     <section id="bands" class="detail">
       <h2>Score bands</h2>
-      <div class="table-wrap compact">
+      <div role="region" tabindex="0" aria-label="Score bands" class="table-wrap compact">
         <table class="grid">
           <thead><tr><th scope="col">Score</th><th scope="col">Verdict</th></tr></thead>
           <tbody>
@@ -86,7 +87,7 @@
     <section id="goals" class="detail">
       <h2>What goals change</h2>
       <p>Goals are presets for the same controls you can set by hand. They do not change the label; they change what you care about on it.</p>
-      <div class="table-wrap">
+      <div role="region" tabindex="0" aria-label="Scoring goals" class="table-wrap">
         <table class="grid">
           <thead><tr><th scope="col">Goal</th><th scope="col">In short</th></tr></thead>
           <tbody>
@@ -103,7 +104,7 @@
     </section>
 
     <section id="never" class="detail">
-      <h2>What never changes a score</h2>
+      <h2>What never changes a food score</h2>
       <ul class="facts">
         <li><strong>Allergen, diet and avoid-list flags.</strong> They show as warnings, separate from the number.</li>
         <li><strong>Marketing claims that mean nothing.</strong> They can be flagged, but earn no points.</li>

@@ -69,9 +69,14 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
   const sanitizeUnitChoice = raw => (raw === 'auto' || (typeof raw === 'string' && UP().isUnitId(raw)) ? raw : 'auto');
   const sanitizeUnitId = raw => (typeof raw === 'string' && UP().isUnitId(raw) ? raw : '');
 
-  // Best score first. Missing scores keep their relative order at the end; equal scores keep Amazon's.
+  function hasMixedScores(items) {
+    return new Set(items.filter(p => Number.isFinite(p?.score))
+      .map(p => `${p.category || 'food'}:${p.ratingStyle || 'food'}`)).size > 1;
+  }
+
+  // Best score first. Missing scores keep their relative order at the end.
   function sortByScore(products) {
-    if (new Set((products || []).filter(p => Number.isFinite(p.score)).map(p => `${p.category || 'food'}:${p.ratingStyle || 'food'}`)).size > 1) return products.slice();
+    if (Array.isArray(products) && hasMixedScores(products)) return products.slice();
     return (Array.isArray(products) ? products : []).map((product, index) => ({ product, index }))
       .sort((left, right) => {
         const a = finiteScore(left.product && left.product.score);
@@ -269,7 +274,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
     const price = lowIsBetter(logs('listingPrice'));
     const counts = items.map(p => (p && Number.isFinite(p.reviewCount) && p.reviewCount >= 0 ? Math.log10(p.reviewCount + 1) : null));
     const maxCount = Math.max(0, ...counts.filter(v => v != null));
-    const mixed = new Set(items.filter(p => Number.isFinite(p.score)).map(p => `${p.category || 'food'}:${p.ratingStyle || 'food'}`)).size > 1;
+    const mixed = hasMixedScores(items);
     return items.map((p, i) => ({
       health: mixed ? null : finiteScore(p && p.score) == null ? null : p.score / 100,
       unitPrice: unit[i],
@@ -321,7 +326,7 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') { require('
   const _exports = AIRmodule('sortedResults', {
     MAX_RESULTS, COUNT_MIN, COUNT_MAX, TIME_LIMITS, SORT_DEFAULTS, FACTORS, WEIGHT_MAX, PRESETS,
     sortByScore, parseMoney, sanitizeSort, sanitizeProduct, sanitizeResults, sanitizeSourceUrl, scopeFor, AMAZON_SCOPE,
-    sanitizeWeights, sanitizePriorities, PRIORITY_MODES, presetFor, factorValues, rank, paretoFront, sanitizeStatus, sanitizeWhy,
+    sanitizeWeights, sanitizePriorities, PRIORITY_MODES, presetFor, hasMixedScores, factorValues, rank, paretoFront, sanitizeStatus, sanitizeWhy,
     sanitizeUnitPrices, sanitizeUnitChoice, sanitizeUnitId,
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = _exports;

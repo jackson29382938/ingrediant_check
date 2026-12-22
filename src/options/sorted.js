@@ -134,11 +134,19 @@
   const unitEnabled = () => !saved || saved.unitEnabled !== false;
   let noScores = false;
   const comparisonOnly = () => !!saved?.priceOnly || noScores;
-  const displayWeights = () => R.sanitizeWeights(weights, { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+  let mixedScores = false;
+  const canRankScores = () => !comparisonOnly() && !mixedScores;
+  let hasUnitPrices = false;
+  const displayWeights = () => {
+    // A health-only priority needs a meaningful fallback on a list with no comparable scores.
+    if (!canRankScores() && weights.health && !weights.unitPrice && !weights.price && !weights.rating && !weights.reviews
+        && (!unitEnabled() || !hasUnitPrices)) return R.presetFor('price');
+    return R.sanitizeWeights(weights, { unitEnabled: unitEnabled(), healthEnabled: canRankScores() });
+  };
   const activePreset = current => Object.keys(R.PRESETS).find(id => {
-    if (comparisonOnly() && ['health', 'balanced', 'valueClean'].includes(id)) return false;
+    if (!canRankScores() && ['health', 'balanced', 'valueClean'].includes(id)) return false;
     if (!unitEnabled() && ['unitPrice', 'valueClean'].includes(id)) return false;
-    const p = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+    const p = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: canRankScores() });
     return R.FACTORS.every(f => p[f] === current[f]);
   }) || 'custom';
 
@@ -222,11 +230,13 @@
     header.append(actions);
     root.append(header);
 
-    root.append(buildUnitPicker());
-    root.append(buildDepth());
-    root.append(buildPriorities());
+    ui.controls = node('div', 'result-controls');
+    ui.controls.append(buildUnitPicker(), buildDepth(), buildPriorities());
     const moreFilters = buildFilters();
-    root.append(ui.search, moreFilters, ui.filterCount);
+    const feedback = node('div', 'filter-feedback');
+    feedback.append(ui.filterCount, ui.clearFilters);
+    ui.controls.append(ui.search, moreFilters, feedback);
+    root.append(ui.controls);
     ui.list = node('section', 'result-list');
     ui.list.setAttribute('aria-label', said('sortedListAria', 'Amazon listings ranked by your priorities', 'sortedListAriaStore', '$1 listings ranked by your priorities'));
     root.append(ui.list);
@@ -251,7 +261,14 @@
     }
     ui.warningNote = node('p', 'priority-note', t('filterWarningNote', 'Unknown labels stay separate. Filtering warning matches does not confirm absence of allergens.'));
     box.append(fields, ui.warningNote);
-    box.append(button('button tertiary', t('filterReset', 'Clear filters'), () => { for (const { input } of Object.values(ui.filters)) { input.value = ''; input.checked = false; } renderList(); }));
+    ui.clearFilters = button('button tertiary', t('filterReset', 'Clear filters'), () => {
+      for (const { input } of Object.values(ui.filters)) {
+        if (input.type === 'checkbox') input.checked = false;
+        else input.value = '';
+      }
+      ui.filters.query.input.focus();
+      renderList();
+    });
     ui.filterCount = node('p', 'priority-note'); ui.filterCount.setAttribute('role', 'status'); return box;
   }
 
@@ -299,17 +316,18 @@
     const enabled = unitEnabled();
     ui.unitSelect.parentElement.hidden = !enabled;
     if (!enabled) return;
-    ui.unitAuto.textContent = t('sortedUnitAuto', 'Automatic: $1, what most listings use', unitName(autoUnit()));
+    ui.unitAuto.textContent = t('sortedUnitAuto', 'Automatic: $1', unitName(autoUnit()));
     const reach = { weight: 0, fluid: 0, count: 0 };
     for (const p of items || []) for (const f of U.FAMILIES) if (U.priceIn(p, f) != null) reach[f]++;
     for (const f of U.FAMILIES) ui.unitGroups[f].label = items ? t('sortedUnitGroup', '$1 ($2)', FAMILY_TEXT[f](), reach[f]) : FAMILY_TEXT[f]();
     if (ui.unitSelect.value !== unitChoice) ui.unitSelect.value = U.isUnitId(unitChoice) ? unitChoice : 'auto';
     const here = items ? reach[family()] : null;
-    ui.unitNote.textContent = here === 0 && items.length
+    const note = here === 0 && items.length
       ? t('sortedUnitNone', 'None of these listings can be priced per $1. Choose another unit, or Automatic.', unitName(unit()))
       : here != null && items.length
         ? t('sortedUnitCover', 'Priced per $3: $1 of $2 listings. Weight, volume and count do not convert into each other.', here, items.length, unitName(unit()))
         : '';
+    if (ui.unitNote.textContent !== note) ui.unitNote.textContent = note;
   }
 
   // "Compare up to N products": how long the list is and how long it may take, where the reader is looking at it. The
@@ -348,7 +366,10 @@
         if (area === 'local' && DEPTH_KEYS.some(k => changes[k])) chrome.storage.local.get(DEPTH_KEYS, paintDepth);
       });
     } catch (e) { paintDepth({}); /* not an extension page */ }
-    return box;
+    if (!isPanel) return box;
+    const details = node('details', 'depth-options priorities');
+    details.append(node('summary', '', t('sortedDepthOptions', 'List size and time limit')), box);
+    return details;
   }
   async function applyDepth() {
     const wanted = Number(ui.depthCount.value);
@@ -372,7 +393,8 @@
 
   function buildPriorities() {
     const box = node('details', 'priorities');
-    box.open = true;
+    // Keep search and the first listing in reach in the narrow side panel.
+    box.open = !isPanel;
     box.append(node('summary', '', t('sortedPriorities', 'Prioritize')));
     ui.presets = node('div', 'preset-row');
     ui.presets.setAttribute('role', 'group');
@@ -380,7 +402,7 @@
     for (const id of Object.keys(R.PRESETS)) {
       const b = button('chip', PRESET_TEXT[id](), () => {
         logUi(`preset ${id}`);
-        weights = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+        weights = R.sanitizeWeights(R.PRESETS[id], { unitEnabled: unitEnabled(), healthEnabled: canRankScores() });
         paintSliders();
         renderList();
         saveWeights();
@@ -403,7 +425,7 @@
       const value = node('output', 'slider-value');
       input.addEventListener('change', () => logUi(`slider ${f}=${input.value}`));
       input.addEventListener('input', () => {
-        weights = R.sanitizeWeights({ ...displayWeights(), [f]: Number(input.value) }, { unitEnabled: unitEnabled(), healthEnabled: !comparisonOnly() });
+        weights = R.sanitizeWeights({ ...displayWeights(), [f]: Number(input.value) }, { unitEnabled: unitEnabled(), healthEnabled: canRankScores() });
         paintSliders();
         scheduleRender();
         saveWeights();
@@ -421,15 +443,15 @@
   function paintSliders(current = displayWeights()) {
     for (const f of R.FACTORS) {
       const s = ui.sliders[f];
-      s.row.hidden = (f === 'unitPrice' && !unitEnabled()) || (f === 'health' && comparisonOnly());
+      s.row.hidden = (f === 'unitPrice' && !unitEnabled()) || (f === 'health' && !canRankScores());
       s.name.textContent = FACTOR_TEXT[f]();   // per ounce or per 100 g, once the list's store is known
-      if (document.activeElement !== s.input) s.input.value = String(current[f]);
+      if (s.input.value !== String(current[f])) s.input.value = String(current[f]);
       s.value.textContent = String(current[f]);
     }
     const active = activePreset(current);
     for (const b of ui.presets.children) {
       b.setAttribute('aria-pressed', String(b.dataset.preset === active));
-      b.hidden = (['unitPrice', 'valueClean'].includes(b.dataset.preset) && !unitEnabled()) || (comparisonOnly() && ['health', 'balanced', 'valueClean'].includes(b.dataset.preset));
+      b.hidden = (['unitPrice', 'valueClean'].includes(b.dataset.preset) && !unitEnabled()) || (!canRankScores() && ['health', 'balanced', 'valueClean'].includes(b.dataset.preset));
       b.textContent = PRESET_TEXT[b.dataset.preset]();
     }
     ui.title.textContent = HEADING_TEXT[active]();
@@ -679,13 +701,15 @@
     const items = R.sanitizeResults(saved && saved.items, scope());
     const loading = !!(saved && saved.loading);
     noScores = !loading && items.length > 0 && !items.some(item => Number.isFinite(item.score));
+    mixedScores = R.hasMixedScores(items);
+    hasUnitPrices = items.some(p => U.priceIn(p, family()) != null);
     const current = displayWeights();
     paintSliders(current);
-    ui.filterCount.textContent = '';
+    ui.filters.minScore.row.hidden = !canRankScores();
     ui.filters.requireUnit.row.hidden = !unitEnabled();
-    for (const key of ['minScore', 'complete', 'noMatches', 'includeUnknown']) {
-      ui.filters[key].row.hidden = comparisonOnly();
-    }
+    ui.filters.complete.row.hidden = comparisonOnly();
+    ui.filters.noMatches.row.hidden = comparisonOnly();
+    ui.filters.includeUnknown.row.hidden = comparisonOnly() || !ui.filters.noMatches.input.checked;
     ui.warningNote.hidden = comparisonOnly();
     ui.back.hidden = !R.sanitizeSourceUrl(saved && saved.sourceUrl);
     ui.back.textContent = said('sortedBack', 'Back to Amazon search', 'sortedBackStore', 'Back to $1 search');
@@ -695,12 +719,21 @@
       ui.stop.dataset.runId = saved?.runId || '';
       ui.stop.disabled = false;
     }
-    ui.status.textContent = R.sanitizeStatus(saved && saved.status);
-    root.setAttribute('aria-busy', String(loading));
+    const progress = R.sanitizeStatus(saved && saved.status);
+    const statusText = mixedScores
+      ? t('sortMixed', 'These ratings use different scales. Compare prices or reviews instead.') + ' ' + progress
+      : progress;
+    if (ui.status.textContent !== statusText) ui.status.textContent = statusText;
+    ui.list.setAttribute('aria-busy', String(loading));
     ui.empty.textContent = '';
     ui.empty.hidden = items.length > 0;
+    ui.controls.hidden = !items.length && !loading;
     clearTimeout(ui.stallTimer);
+    const filtering = Object.values(ui.filters).some(({ row, input }) =>
+      !row.hidden && (input.type === 'checkbox' ? input.checked : input.value !== ''));
+    ui.clearFilters.hidden = !filtering;
     if (!items.length) {
+      ui.filterCount.textContent = '';
       ui.list.textContent = '';
       views.clear();
       ui.subtitle.textContent = '';
@@ -728,14 +761,16 @@
     const filters = Object.fromEntries(Object.entries(ui.filters).map(([key, { input }]) => [key, input.type === 'checkbox' ? input.checked : input.value]));
     filters.unknown = filters.includeUnknown ? 'include' : 'exclude';
     filters.warningProfile = currentWarningProfile;
-    if (comparisonOnly()) { filters.minScore = ''; filters.complete = false; filters.noMatches = false; }
+    if (!canRankScores()) filters.minScore = '';
+    if (comparisonOnly()) { filters.complete = false; filters.noMatches = false; }
     const eligible = items.filter(product =>
       (!filters.requireUnit || !unitEnabled() || U.priceIn(product, family()) != null) &&
       (!AIR.db.shopping || AIR.db.shopping.matches(product, filters)));
-    const ranked = R.rank(eligible, current, { unitEnabled: unitEnabled(), family: family(), healthEnabled: !comparisonOnly() });
+    const ranked = R.rank(eligible, current, { unitEnabled: unitEnabled(), family: family(), healthEnabled: canRankScores() });
     const paretoKeys = new Set(!comparisonOnly() && unitEnabled() && eligible.length >= 2 && typeof R.paretoFront === 'function'
       ? R.paretoFront(eligible, { family: family() }).map(p => p.asin || p.url) : []);
-    ui.filterCount.textContent = eligible.length === items.length ? '' : t('filterCount', '$1 of $2 products match. Clear filters to show all.', eligible.length, items.length);
+    const summary = filtering ? t('filterCount', '$1 of $2 products match.', eligible.length, items.length) : '';
+    if (ui.filterCount.textContent !== summary) ui.filterCount.textContent = summary;
     const multi = R.FACTORS.filter(f => current[f] > 0).length > 1;
     ui.subtitle.textContent = noScores && !saved?.priceOnly ? t('sortedNoScores', 'No scores available · comparing prices and ratings') : saved?.priceOnly ? t('sortedSubtitlePriceOnly', '$1 listings · price comparison only; no ingredient lookups', items.length) : loading
       ? t('sortedSubtitleLoading', '$1 listings so far · still loading', items.length)

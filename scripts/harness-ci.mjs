@@ -473,6 +473,26 @@ async function run() {
         || byAsin.B0SORT0003.unitId !== 'oz' || !(byAsin.B0SORT0003.unitPrices.weight > 0) || byAsin.B0SORT0003.unitSources.weight !== 'amazon') {
         throw new Error(`gallon list: ${JSON.stringify({ unit: gallon.unit, odd: gallon.items.map(r => [r.asin, r.unitId, r.unitKind]) })}`);
       }
+      // Force the sort itself to read a fresh product. A cached badge would mask lost
+      // warning evidence between readProductPage and the sorted-results message.
+      await sortPage.route('**/dp/*', route => route.fulfill({ contentType: 'text/html', body:
+        '<h1 id="productTitle">Oat cereal</h1><div id="nic-ingredients-content">Rolled oats, milk, salt</div>' }));
+      await sortPage.evaluate(() => {
+        window.__set('badges', false);
+        window.__set('allergens', ['milk']);
+        window.__set('autoScoreSearch', true);
+        window.__messages.length = 0;
+      });
+      await sortPage.waitForFunction(() => AIR.page.state.prefs.allergens.includes('milk'));
+      await sortPage.click('#a-autoid-0');
+      await sortPage.click(`.a-popover a:text-is("${scoreText}")`);
+      await sortPage.waitForFunction(() => window.__final(), null, { timeout: 15000 });
+      const fresh = await sortPage.evaluate(() => window.__final().items.find(p => p.asin === 'B0SORT0002'));
+      if (!fresh?.evidence?.readable || !fresh.evidence.flags.some(f => /milk/i.test(f.label))
+          || !fresh.evidence.warningProfile.includes('milk') || !fresh.evidence.capturedAt) {
+        throw new Error('Fresh Amazon sort lost warning evidence: ' + JSON.stringify(fresh));
+      }
+      console.log('  ok  fresh Amazon scores keep the warning profile and label evidence');
       console.log(`  ok  sort menu → 2 options in Amazon's list; a pick opens the panel (Amazon's page untouched), sends ${items.length} listings with price per ounce; keyboard works; off removes it; the unit entry renames itself to the unit most listings show and sends that default`);
     });
 
@@ -598,6 +618,10 @@ async function run() {
       await panelPage.addInitScript(listStub, { items, view: 'panel' });
       await panelPage.goto(`${base}/src/options/sidepanel.html`, { waitUntil: 'domcontentloaded', timeout: 30000 });
       await panelPage.waitForFunction(() => document.querySelectorAll('.product').length > 0, { timeout: 8000 });
+      await panelPage.setViewportSize({ width: 350, height: 800 });
+      if (await panelPage.locator('#depth-count').isVisible() || await panelPage.locator('.product').first().evaluate(el => el.getBoundingClientRect().top >= innerHeight)) throw new Error('Side panel buries results below the controls');
+      await panelPage.locator('.depth-options summary').click();
+      await panelPage.locator('#depth-count').waitFor();
       const buttons = await panelPage.evaluate(() => [...document.querySelectorAll('.header-actions button:not([hidden])')].map(b => b.textContent));
       if (buttons.join('|') !== 'Back to Amazon search|Open in new tab|Settings') throw new Error(`panel buttons: ${buttons}`);
       await panelPage.click('text=Open in new tab');

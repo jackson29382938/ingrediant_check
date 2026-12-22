@@ -138,6 +138,11 @@ export async function shoppingEndToEnd(context, worker, errors) {
     await sorted.waitForFunction(() => document.querySelectorAll('.result-list article').length === 2);
     await sorted.check('[data-filter=exact]');
     await sorted.waitForFunction(() => document.querySelectorAll('.result-list article').length === 0);
+    const reset = sorted.getByRole('button', { name: 'Clear filters', exact: true });
+    await reset.click();
+    if (!await sorted.locator('[data-filter=query]').evaluate(input => document.activeElement === input && !input.value)) throw new Error('Collapsed filter reset did not return to search');
+    await sorted.fill('[data-filter=query]', 'feature');
+    await sorted.getByRole('status').filter({ hasText: '3 of 3' }).waitFor();
     await sorted.fill('[data-filter=query]', 'budget oats');
     await sorted.waitForFunction(() => document.querySelectorAll('.result-list article').length === 1);
     await sorted.fill('[data-filter=query]', '');
@@ -153,6 +158,23 @@ export async function shoppingEndToEnd(context, worker, errors) {
     await worker.evaluate(() => chrome.storage.local.set({ allergens: ['peanut'] }));
     await sorted.waitForFunction(() => document.querySelectorAll('.result-list article').length === 0);
     await sorted.check('[data-filter=includeUnknown]'); await sorted.waitForFunction(() => document.querySelectorAll('.result-list article').length === 3);
+    await reset.click();
+    await sorted.fill('[data-filter=minScore]', '90');
+    await sorted.setViewportSize({ width: 320, height: 900 });
+    await worker.evaluate(async () => {
+      const { sortedResults } = await chrome.storage.session.get('sortedResults');
+      sortedResults.items[1].category = 'shampoo';
+      sortedResults.items[1].ratingStyle = 'minimal';
+      sortedResults.items[1].title = 'A'.repeat(400);
+      await chrome.storage.session.set({ sortedResults });
+    });
+    await sorted.waitForFunction(() => document.querySelector('.results-status').textContent.includes('different scales'));
+    if (!await sorted.locator('[data-preset=price][aria-pressed=true]').count()) throw new Error('Expected total price when scores cannot be compared and no unit prices exist');
+    if (await sorted.locator('[data-factor=health], [data-preset=health], [data-filter=minScore]').filter({ visible: true }).count()
+        || await sorted.locator('article.product').count() !== 3 || await sorted.locator('.score-chip:not(.none)').count() !== 2
+        || await sorted.evaluate(() => document.documentElement.scrollWidth > innerWidth)) {
+      throw new Error('Mixed ratings must stay visible without score ranking, score filtering or horizontal overflow');
+    }
     await sorted.close();
     await page.selectOption('#listFilter', 'Feature test breakfast');
     await page.screenshot({ path: '/tmp/ingredient-labels-and-comparison.png', fullPage: true });

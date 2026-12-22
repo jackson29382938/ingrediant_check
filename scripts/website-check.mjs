@@ -37,7 +37,7 @@ try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.HARNESS_CHROME || undefined });
   const page = await browser.newPage(), errors = [], pages = new Map();
   page.on('pageerror', error => errors.push(error.message));
-  for (const scheme of ['light', 'dark']) for (const width of [390, 1280]) for (const route of ['/', ...PAGES]) {
+  for (const scheme of ['light', 'dark']) for (const width of [320, 390, 1280]) for (const route of ['/', ...PAGES]) {
     await page.emulateMedia({ colorScheme: scheme }); await page.setViewportSize({ width, height: 900 });
     const response = await page.goto(base + route, { waitUntil: 'networkidle', timeout: 20000 });
     assert.equal(response.status(), 200, route + ' must be public, without deployment protection');
@@ -49,12 +49,25 @@ try {
       theme: getComputedStyle(document.documentElement).colorScheme, h1: document.querySelector('h1')?.textContent,
       scripts: document.scripts.length, brokenImages: [...document.images].filter(i => i.complete && !i.naturalWidth).length, noAlt: [...document.images].filter(i => !i.alt.trim() && !i.closest('.brand')).length, missingAnchors: [...document.querySelectorAll('a[href^="#"]')].filter(a => !document.getElementById(a.hash.slice(1))).length }));
     assert(state.h1 && !state.overflow && !state.scripts && !state.missingAnchors && !state.brokenImages && !state.noAlt, JSON.stringify(state));
+    {
+      await page.keyboard.press('Tab');
+      assert(await page.locator('.skip-link').evaluate(link => link === document.activeElement));
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement === document.querySelector('main'));
+      assert(await page.locator('.table-wrap').evaluateAll(wrappers => wrappers.every(w =>
+        w.scrollWidth <= w.clientWidth || (w.tabIndex === 0 && w.getAttribute('aria-label')))));
+    }
     assert.equal(state.theme, scheme, 'Stylesheet/theme did not load');
     if (route === '/' || route === '/install') {
       await page.getByRole('heading', { name: 'Chrome', exact: true }).waitFor();
       await page.getByRole('heading', { name: 'Firefox', exact: true }).waitFor();
     }
-    if (route === '/privacy') assert((await page.textContent('main')).includes('openid email profile'), 'OAuth scope disclosure missing');
+    if (route === '/privacy') {
+      const policy = await page.textContent('main');
+      for (const disclosure of ['openid email profile', 'OpenRouter', 'USDA FoodData Central', 'Open Food Facts']) {
+        assert(policy.includes(disclosure), `Missing privacy disclosure for ${disclosure}`);
+      }
+    }
     const seen = await page.evaluate(() => ({ current: document.querySelector('nav a[aria-current="page"]')?.getAttribute('href'),
       ids: [...document.querySelectorAll('[id]')].map(e => e.id),
       links: [...document.querySelectorAll('a[href]')].map(a => a.getAttribute('href')).filter(h => h.startsWith('/')) }));

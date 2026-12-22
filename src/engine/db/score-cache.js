@@ -117,7 +117,8 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined') {
     if (area && typeof area.getKeys === 'function') return area.getKeys();
     return Object.keys((await area.get(null)) || {});
   }
-  const isCacheKey = k => /^(s|p|off):/.test(k);
+  // Include the optional readers' local answers, never their keys or the user's saved lists.
+  const isCacheKey = k => /^(s|p|off|usda|usda2):/.test(k) || k === 'aiIngredientCache' || k === 'aiLabelCache';
 
   // Stale answers must still match product, engine and settings; only age gets a grace period.
   function recall(hit, context, now = Date.now()) {

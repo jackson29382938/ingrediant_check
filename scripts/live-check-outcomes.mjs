@@ -3,7 +3,8 @@ function productId(url, route) {
 }
 
 export function liveCheckOutcomes(kind, entry, route) {
-  const transport = entry.transportFailure ? 'unavailable' : entry.challenge || [403, 429].includes(entry.status) ? 'blocked'
+  const checkpoint = /^https:\/\/(?:www\.)?amazon\.com\/checkpoint\//i.test(entry.finalUrl);
+  const transport = entry.transportFailure ? 'unavailable' : entry.challenge || checkpoint || [403, 429].includes(entry.status) ? 'blocked'
     : entry.status >= 200 && entry.status < 300 && !entry.error ? 'reachable' : 'unavailable';
   const product = kind === 'product';
   let identity = 'not-checked';

@@ -66,6 +66,8 @@ test('mixed categories cannot contribute to one cart average or score ranking', 
  const mixed=[{category:'food',score:96},{category:'toothpaste',score:80}];
  const summary=cart.summarize(mixed); assert.equal(summary.average,null); assert.equal(summary.groups.length,2);
  assert.deepEqual(sorted.sortByScore(mixed),mixed);
+ assert.equal(sorted.hasMixedScores([{ score: 60 }, { score: null, category: 'shampoo' }]), false);
+ assert.equal(sorted.hasMixedScores(['minimal', 'preferences'].map(ratingStyle => ({ score: 60, category: 'shampoo', ratingStyle }))), true);
  assert.ok(sorted.factorValues(mixed).every(row=>row.health===null));
  assert.equal(cart.summarize([{score:80},{score:90}]).average,85);
  assert.deepEqual(sorted.sortByScore([{category:'shampoo',score:60},{category:'shampoo',score:80}]).map(p=>p.score),[80,60]);

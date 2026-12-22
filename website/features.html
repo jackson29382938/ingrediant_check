@@ -18,12 +18,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
     <nav aria-label="Main navigation"><a href="/">Home</a><a href="/features" aria-current="page">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a></nav>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
 
     <div class="page-head">
       <p class="eyebrow">Features</p>
@@ -56,7 +57,7 @@
 
     <section id="search" class="detail">
       <h2>Scores on search results</h2>
-      <p>On a supported search page every food result gets a small score badge. Badges come from three places, in order: a score already saved on your computer, the shared certification data, and, when <strong>Rate search results and cart items</strong> is on, the product's own public page.</p>
+      <p>On supported search pages, badges show scores for products with readable labels. Ingredient Check can reuse local readings or read the public product page when <strong>Rate search results and cart items</strong> is on.</p>
       <ul class="facts">
         <li><strong>How rating works.</strong> For a result it cannot already answer, the extension requests that product's page from the store you are on, a few at a time and at most 60 per results page. On Amazon the request uses your sign-in, so Amazon sees it much as if you had opened the product. A notice on the first results page says this and has a <strong>Turn off automatic rating</strong> button.</li>
         <li><strong>Hover</strong> a badge to see why it scored that way. This is worked out locally from what was already read.</li>
@@ -87,6 +88,8 @@
             <li><strong>Ingredient Check score: High to Low</strong> ranks by health score alone.</li>
             <li><strong>Price per …: Low to High</strong> names the unit most listings are priced in: ounce, gallon, count, or 100&nbsp;g on the metric stores.</li>
             <li><strong>Price per picker.</strong> The panel's <em>Automatic</em> setting follows that majority. Pick any weight (oz, lb, g, 100&nbsp;g, kg), volume (fl&nbsp;oz, pint, quart, gallon, ml, 100&nbsp;ml, litre) or count unit instead.</li>
+            <li><strong>Search product titles.</strong> Enter words in any order or select <em>Exact phrase</em> to keep them together. Quotation marks work too.</li>
+            <li><strong>Filter products.</strong> Hide sponsored listings, set a budget or require a price for the selected unit. Clear filters to restore the full list.</li>
             <li><strong>Prioritize.</strong> Five sliders (health score, unit price, total price, customer rating, number of reviews) from 0 to 10, with one-click starting points: Healthiest, Cheapest per unit, Balanced, Lowest price and Best rated. With more than one factor each listing shows a <em>Match</em> number.</li>
             <li><strong>Honest conversion.</strong> Ounces, pounds and grams convert into each other, as do gallons, quarts and litres. Weight, volume and count never convert across. Listings with no price in your chosen unit go last and are labelled. The picker shows how many listings each family covers.</li>
             <li><strong>Per serving</strong> shows as extra information when the label gives servings per container.</li>
@@ -96,7 +99,7 @@
           <p class="muted">Sorting is a preview. It runs on amazon.com, .co.uk, .ie, .ca, .com.au, .sg and .in. The unit price is Amazon's own when the results page shows one, otherwise worked out from the price and an unambiguous size or count in the title. It can be switched off in the toolbar popup.</p>
         </div>
         <div class="feature-shots narrow">
-          <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="img/sort-panel-dark.webp"><img src="img/sort-panel-light.webp" width="700" height="1833" alt="The side panel ranking five milk listings, with the Price per picker set to Automatic and priority sliders below it." loading="lazy" decoding="async"></picture><figcaption>The sorted list (example listings).</figcaption></figure>
+          <figure class="shot"><picture><source media="(prefers-color-scheme: dark)" srcset="img/sort-panel-dark.webp"><img src="img/sort-panel-light.webp" width="700" height="2820" alt="The side panel ranking five milk listings, with an automatic unit picker, title search and product filters." loading="lazy" decoding="async"></picture><figcaption>The sorted list (example listings).</figcaption></figure>
         </div>
       </div>
     </section>
@@ -124,7 +127,7 @@
         <li><strong>Allergen flags</strong> cover the US major allergens plus the EU's celery, mustard and lupin, read in the same languages as ingredient headings.</li>
         <li><strong>Diet flags</strong> mark products that do not fit a diet you chose.</li>
         <li><strong>An avoid list</strong> flags any ingredient you name. Settings suggests common ones to start from.</li>
-        <li><strong>None of these change the score.</strong> A warning is a warning, not a deduction. Cross-contact warnings are flagged too.</li>
+        <li><strong>Warnings never change a food score.</strong> The separate Preference-focused index for personal care and supplements counts matches from your avoid list. Allergen and diet warnings stay separate in every mode.</li>
         <li>Absence notes such as "gluten free" are not read as ingredients, so they do not trigger a flag for the allergen they name.</li>
       </ul>
       <p class="muted">Flags are a convenience, not a safety system. Always read the package.</p>

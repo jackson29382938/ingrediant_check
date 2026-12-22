@@ -21,6 +21,13 @@ test('NOVA stays constant across preferences for every corpus label', () => {
   assert.notEqual(off.score, engine.score(product).score);
 });
 
+test('cache clearing includes optional readers and excludes saved data and credentials', () => {
+  const cached = ['s:amazon.com:B000000001', 'p:amazon.com:B000000001', 'off:12345678', 'usda:12345678',
+    'usda2:12345678', 'aiIngredientCache', 'aiLabelCache'];
+  const keep = ['openrouterKey', 'usdaKey', 'aiRatings', 'aiLabels', 'savedProduct:label:1234567890', 'purchaseHistory', 'weights'];
+  assert.deepEqual([...cached, ...keep].filter(cache.isCacheKey), cached);
+});
+
 const now = 1800000000000;
 const context = { store: 'www.amazon.com', asin: 'B000000001', version: '1.0.1', prefs: {} };
 const entry = { schema: cache.SCHEMA, t: now, v: context.version, store: 'amazon.com',

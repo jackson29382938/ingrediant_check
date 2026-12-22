@@ -117,10 +117,9 @@
     try {
       const keys = await AIR.db.scoreCache.storedKeys(chrome.storage.local);
       const cached = keys.filter(AIR.db.scoreCache.isCacheKey);
-      ctx.settings = { ...(await chrome.storage.local.get(keys.filter(k => !AIR.db.scoreCache.isCacheKey(k)))),
-        ...Object.fromEntries(cached.map(k => [k, true])) };
-    } catch (e) { ctx.settings = {}; }
-    ctx.settingsSummary = D.settingsFrom(ctx.settings);
+      const settings = await chrome.storage.local.get(AIR.db.prefs.SETTING_KEYS);
+      ctx.settingsSummary = D.settingsFrom({ ...settings, ...Object.fromEntries(cached.map(k => [k, true])) });
+    } catch (e) { ctx.settingsSummary = D.settingsFrom({}); }
     paint();
   })();
 })();

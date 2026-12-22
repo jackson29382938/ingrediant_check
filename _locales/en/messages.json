@@ -1090,6 +1090,9 @@
   "sortedSettings": {
     "message": "Settings"
   },
+  "sortedDepthOptions": {
+    "message": "List size and time limit"
+  },
   "sortedDepth": {
     "message": "Compare up to"
   },
@@ -1306,7 +1309,7 @@
     "message": "Your Ingredient Check settings"
   },
   "reportSettingsNote": {
-    "message": "Includes your allergen, diet and avoid-list choices, since they change scores. Never includes cached scores, sign-in tokens or anything from other pages."
+    "message": "Includes your allergen, diet and avoid-list choices. Excludes cached scores, API keys and sign-in tokens."
   },
   "reportIncActions": {
     "message": "Your recent clicks in Ingredient Check (this browser session)"
@@ -1802,7 +1805,7 @@
     "message": "Count"
   },
   "sortedUnitAuto": {
-    "message": "Automatic: $FIRST$, what most listings use",
+    "message": "Automatic: $FIRST$",
     "placeholders": {
       "first": {
         "content": "$1"
@@ -1999,7 +2002,7 @@
     "message": "Different categories or rating styles: these scores are not directly comparable."
   },
   "sortMixed": {
-    "message": "Mixed categories: score ranking is disabled; other priorities still apply."
+    "message": "These ratings use different scales. Compare prices or reviews instead."
   },
   "assessmentUnavailable": {
     "message": "Not assessed: $1. A missing amount does not mean zero."
@@ -2236,7 +2239,7 @@
     "message": "Clear filters"
   },
   "filterCount": {
-    "message": "$1 of $2 products match. Clear filters to show all."
+    "message": "$1 of $2 products match."
   },
   "evidenceUnknown": {
     "message": "Evidence not recorded"

@@ -446,7 +446,6 @@
     publishing = publishing.then(async () => {
       if (token !== run) return false;
       const likely = U().likelyUnit(items, 'us');
-      if (new Set(items.filter(p => Number.isFinite(p.score)).map(p => p.category || 'food')).size > 1) status = t('sortMixed', 'Mixed categories: score ranking is disabled; other priorities still apply.') + ' ' + status;
       const reply = await send({ type: 'updateSortedResults', runId: id, items, loading, status, priceOnly, unit: likely ? likely.unit : '' });
       // A newer sort (in this tab or another) took the panel over: stop working for this one.
       if (reply?.stale) { if (token === run) cancelCurrentRun(); return false; }

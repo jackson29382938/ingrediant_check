@@ -464,7 +464,7 @@ function paintPageScore() {
 
 // Scores (s:), the product data behind them (p:) and barcode records (off:). Clearing only the
 // scores would rebuild them instantly from p:, which is not what "clear" means here.
-// Cached entries (s: scores, p: product readings, off: Open Food Facts), by key only.
+// Cached scores, product readings, barcode results and AI answers, by key only.
 const cacheKeys = async () => (await CACHE.storedKeys(chrome.storage.local)).filter(CACHE.isCacheKey);
 
 function compareLabel(hit) {
@@ -603,7 +603,7 @@ function paintWhy(on) {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'session' && changes.sortedResults) { paintPageScore(); return; }
   if (area && area !== 'local') return;
-  if (Object.keys(changes).some(k => /^(s|p|off):/.test(k) || SCORE_KEYS.includes(k))) {
+  if (Object.keys(changes).some(k => CACHE.isCacheKey(k) || SCORE_KEYS.includes(k))) {
     paintCacheCount();
     paintPageScore();
     paintCompare();
@@ -702,8 +702,9 @@ document.getElementById('clear').addEventListener('click', async event => {
     await chrome.storage.local.remove(keys);
     const n = keys.length;
     const cleared = chrome.i18n && chrome.i18n.getMessage('popupCleared', [String(n)]);
-    event.target.textContent = cleared || `Cleared ${n} cached entries`;
-    event.target.disabled = true;
+    // The storage listener repaints the count. Keep confirmation in the live status.
+    say(cleared || `Cleared ${n} cached entries`);
+    paintCacheCount();
     paintPageScore();
     paintCompare();
   } catch (e) {

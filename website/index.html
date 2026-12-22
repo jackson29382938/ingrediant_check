@@ -18,14 +18,15 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
     <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/features">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a></nav>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
     <section class="hero">
-      <h1>Know what is in the grocery cart.</h1>
+      <h1>What’s in your grocery cart?</h1>
       <p class="lede">Ingredient Check for Chrome and Firefox rates grocery labels <strong>0–100</strong> on ingredients, additives and processing. Choose your goals and weights, see what contributed to each score, and keep your scores on your computer.</p>
       <p class="actions">
         <a class="btn primary" href="/install">Install the extension</a>
@@ -78,7 +79,7 @@
         </div>
         <div class="feature-shots narrow">
           <figure class="shot">
-            <picture><source media="(prefers-color-scheme: dark)" srcset="img/sort-panel-dark.webp"><img src="img/sort-panel-light.webp" width="700" height="1833" alt="The side panel ranking five milk listings. A Price per picker is set to Automatic, priority sliders sit below it, and each listing shows its score, unit price, total price, rating and match number." loading="lazy" decoding="async"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="img/sort-panel-dark.webp"><img src="img/sort-panel-light.webp" width="700" height="2820" alt="The side panel ranking five milk listings. The automatic unit is fluid ounces. Each listing shows its score, unit price, total price, rating and match number." loading="lazy" decoding="async"></picture>
             <figcaption>The sorted list, ranked by price per fluid ounce with health score as a second priority.</figcaption>
           </figure>
         </div>
@@ -91,7 +92,7 @@
         </div>
         <div class="feature-shots narrow">
           <figure class="shot">
-            <picture><source media="(prefers-color-scheme: dark)" srcset="img/popup-dark.webp"><img src="img/popup-light.webp" width="620" height="897" alt="The toolbar popup with a master switch, goal presets under Everyday, Body goals, Training and Diet style, and switches for rating search results and score on hover." loading="lazy" decoding="async"></picture>
+            <picture><source media="(prefers-color-scheme: dark)" srcset="img/popup-dark.webp"><img src="img/popup-light.webp" width="720" height="1192" alt="The toolbar popup shows the active goal, automatic rating switches and shortcuts to the label checker, side panel, purchase history and privacy controls." loading="lazy" decoding="async"></picture>
             <figcaption>The toolbar popup.</figcaption>
           </figure>
         </div>
@@ -101,7 +102,7 @@
         <div class="feature-text">
           <h3>Your weights, your rules</h3>
           <p>Settings holds the full set: how much each factor counts, allergen warnings, diet flags, an avoid list, sorting, appearance in light or dark, and optional backup. A new install shows the Standard level; <em>Everything</em> reveals every control.</p>
-          <p class="muted">Allergen, diet and avoid-list flags are warnings. They never change a score.</p>
+          <p class="muted">Allergen, diet and avoid-list warnings never change a food score.</p>
         </div>
         <div class="feature-shots">
           <figure class="shot">

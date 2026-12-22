@@ -100,7 +100,7 @@ async function chooseSort(page, entry) {
   await settled(list);
   return list;
 }
-const settled = list => list.waitForFunction(() => document.getElementById('results-root').getAttribute('aria-busy') === 'false'
+const settled = list => list.waitForFunction(() => document.querySelector('.result-list')?.getAttribute('aria-busy') === 'false'
   && document.querySelectorAll('article.product').length > 0 && !document.querySelector('.results-status')?.textContent.match(/Rating listings|Loading .* results page/), null, { timeout: 120000 });
 const listRows = list => list.evaluate(() => Array.from(document.querySelectorAll('article.product')).map(article => ({
   title: (article.querySelector('h2 a') || article.querySelector('h2')).textContent.replace(/^\s*\d+\s*/, '').trim(),
@@ -300,6 +300,7 @@ try {
   // so asking for a longer (or shorter) list does not need Settings and a trip back to the store.
   const resize = await chooseSort(wm, 'Price per ounce: Low to High');
   assert.equal((await listRows(resize)).length, 22, 'all 22 under the count of 30');
+  if (await resize.locator('.depth-options').count()) await resize.locator('.depth-options summary').click();
   assert.equal(await resize.inputValue('#depth-count'), '30', 'the list shows the count in Settings');
   const beforeRerun = (await sortedState()).runId;
   await resize.fill('#depth-count', '12');

@@ -1075,6 +1075,9 @@
   "sortedSettings": {
     "message": "Einstellungen"
   },
+  "sortedDepthOptions": {
+    "message": "Listengröße und Zeitlimit"
+  },
   "sortedDepth": {
     "message": "Vergleiche bis zu"
   },
@@ -1291,7 +1294,7 @@
     "message": "Deine Einstellungen von Zutaten-Check"
   },
   "reportSettingsNote": {
-    "message": "Enthält deine Auswahl bei Allergenen, Ernährungsformen und Meidungsliste, da sie Bewertungen verändern. Nie enthalten sind gespeicherte Bewertungen, Anmelde-Token oder etwas von anderen Seiten."
+    "message": "Enthält deine Auswahl bei Allergenen, Ernährungsformen und Meidungsliste. Gespeicherte Bewertungen, API-Schlüssel und Anmelde-Token sind ausgeschlossen."
   },
   "reportIncActions": {
     "message": "Deine letzten Klicks in Zutaten-Check (diese Browsersitzung)"
@@ -1802,7 +1805,7 @@
     "message": "Stück"
   },
   "sortedUnitAuto": {
-    "message": "Automatisch: $FIRST$, was die meisten Angebote verwenden",
+    "message": "Automatisch: $FIRST$",
     "placeholders": {
       "first": {
         "content": "$1"
@@ -1999,7 +2002,7 @@
     "message": "Unterschiedliche Kategorien oder Bewertungsstile: Diese Werte sind nicht direkt vergleichbar."
   },
   "sortMixed": {
-    "message": "Gemischte Kategorien: Die Sortierung nach Wert ist deaktiviert; andere Prioritäten gelten weiter."
+    "message": "Diese Bewertungen verwenden unterschiedliche Skalen. Vergleiche stattdessen Preise oder Rezensionen."
   },
   "assessmentUnavailable": {
     "message": "Nicht bewertet: $1. Eine fehlende Mengenangabe bedeutet nicht null."
@@ -2236,7 +2239,7 @@
     "message": "Filter zurücksetzen"
   },
   "filterCount": {
-    "message": "$1 von $2 Produkten passen. Setze die Filter zurück, um alle anzuzeigen."
+    "message": "$1 von $2 Produkten passen."
   },
   "evidenceUnknown": {
     "message": "Keine Etikettendaten gespeichert"

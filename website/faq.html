@@ -18,12 +18,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
     <nav aria-label="Main navigation"><a href="/">Home</a><a href="/features">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq" aria-current="page">FAQ</a><a href="/privacy">Privacy</a></nav>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
 
     <div class="page-head">
       <p class="eyebrow">FAQ</p>
@@ -38,11 +39,11 @@
       </details>
       <details id="noscore">
         <summary>Why does a product have no score?</summary>
-        <p>Usually the label could not be read. The product page may not publish an ingredient list, a store may block the page, or the list may be in a language the rules do not support well. The extension declines a list it mostly cannot recognise instead of guessing, and a product that is not food is skipped. On a product page you can paste the ingredients into the box the panel offers and it scores what you paste.</p>
+        <p>Usually the label could not be read. The product page may not publish an ingredient list, a store may block the page, or the list may be in a language the rules do not support well. The extension declines a list it mostly cannot recognise instead of guessing, and skips unsupported products. Some personal care products and supplements have their own label index. On a product page you can paste the ingredients into the box the panel offers and it scores what you paste.</p>
       </details>
       <details id="data">
         <summary>Does it send my data anywhere?</summary>
-        <p>Scoring always runs on your computer. By default the extension requests a small shared table of certification data a few times a day and backs settings up through your browser's own sync. Automatic rating requests product pages from the store you are on. Everything else, such as diagnostics, shared product readings and purchase history sync, is off until you choose it. There is no account, no analytics and no ads. The <a href="/privacy">privacy page</a> has a table of every feature and what it sends.</p>
+        <p>Scoring always runs on your computer. By default the extension requests a small shared table of certification data a few times a day and backs settings up through your browser's own sync. Automatic rating requests product pages from the store you are on. Diagnostics, OpenRouter AI help and purchase history sync are off until you choose them. Google sign-in is optional. The <a href="/privacy">privacy page</a> explains what each network feature sends.</p>
       </details>
       <details id="automatic">
         <summary>Why does it request product pages when I search?</summary>
@@ -58,7 +59,7 @@
       </details>
       <details id="allergens">
         <summary>Do allergen flags change the score?</summary>
-        <p>No. Allergen, diet and avoid-list flags are warnings shown beside the score and never raise or lower it.</p>
+        <p>No. Allergen and diet warnings never change a score. Your avoid list only affects the Preference-focused index for personal care and supplements.</p>
       </details>
       <details id="sort">
         <summary>Why does the sort menu say price per ounce, or gallon, or count?</summary>

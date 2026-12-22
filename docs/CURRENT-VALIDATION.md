@@ -1,6 +1,6 @@
 # Current validation
 
-**Source version** 1.29.1. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
+**Source version** 1.30.2. See the [December 22 audit](AUDIT-2026-12-22.md) for current results and limits. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
 the 1.28.2 baseline. The scoring rules revision is `2026-11-25.1`.
 
 ## Automated verification
@@ -34,7 +34,7 @@ where to verify the original findings and the remaining OpenRouter change.
 The November 25 audit explains why Chrome sync avoids deleting chunks another device may still
 need and why the receiver avoids a second cache of shared product rows.
 
-## Live-site and service evidence
+## December 2 live-site and service evidence
 
 Run `npm run live-check -- amazon walmart target --extended --wait 6` with Chromium available to
 repeat the public browse, search, product and cart checks. The JSON report separates transport,

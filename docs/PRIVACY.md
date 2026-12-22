@@ -233,11 +233,11 @@ tracking behind this.
 The sorted list (opened from Amazon's sort menu) and the priorities set in its *Prioritize* bar are kept in `chrome.storage.session`: in memory, for this
 browser session only, gone when Chrome closes.
 
-`chrome.storage.local` holds your weights, allergen/diet flags, avoid list, toggles, the optional cart points (a total and, per product, the day it last earned them; only when you turn points on), a **score cache** (number, verdict, ASIN) and the **product data** behind it (what was read off each product page, kept 30 days by default, 1 to 90 days under Settings → *Speed*, so a weight change does not refetch). **Clear cached scores** in the popup removes both.
+`chrome.storage.local` holds your weights, allergen/diet flags, avoid list, toggles, the optional cart points (a total and, per product, the day it last earned them; only when you turn points on), a **score cache** (number, verdict, ASIN) and the **product data** behind it (what was read off each product page, kept 30 days by default, 1 to 90 days under Settings → *Speed*, so a weight change does not refetch). **Clear cached scores** in the popup removes both, along with cached Open Food Facts and USDA results and local OpenRouter answers. It leaves settings, API keys, saved products and purchase history in place.
 
 ## Single purpose
 
-Help you read grocery ingredient lists on Amazon and, as previews, Target, Walmart and Costco. Network hosts are Amazon (the page itself), Google (the Ingredient Check Apps Script, Chrome sync, and sign-in if you use it), and Open Food Facts (barcode lookup you grant).
+Help you interpret labels and compare products on supported retailer sites. The feature disclosures above cover retailer requests, browser sync, Google services, Open Food Facts, USDA and optional OpenRouter requests.
 
 
 ## Google and Chrome profile sign-in

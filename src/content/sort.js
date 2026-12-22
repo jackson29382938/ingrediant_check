@@ -490,7 +490,8 @@
           const reading = await search.readProductPage(asin, 'sort-list');
           if (token !== run) return;
           out.set(asin, reading.outcome === 'scored'
-            ? { score: reading.result.score, category: reading.result.category || 'food', ratingStyle: reading.result.ratingStyle || 'food', verdict: reading.result.verdict, source: 'scored', why: whyOf(reading.result), servings: servingsFor(reading.input) }
+            ? { score: reading.result.score, category: reading.result.category || 'food', ratingStyle: reading.result.ratingStyle || 'food', verdict: reading.result.verdict, source: 'scored',
+              evidence: reading.evidence, why: whyOf(reading.result), servings: servingsFor(reading.input) }
             : { score: null, source: reading.outcome === 'not-food' ? 'not-food' : 'unreadable' });
         } catch (e) {
           // Refused, offline, or aborted: the listing stays without a score. Refusals count toward the
@@ -537,7 +538,6 @@
       if (token !== run) return false;
       // The unit most of these listings are priced in; the panel uses it until the reader picks another.
       const likely = U() && SF() ? U().likelyUnit(items, SF().storefront(location.hostname).units) : null;
-      if (new Set(items.filter(p => Number.isFinite(p.score)).map(p => p.category || 'food')).size > 1) status = t('sortMixed', 'Mixed categories: score ranking is disabled; other priorities still apply.') + ' ' + status;
       const reply = await send({ type: 'updateSortedResults', runId: id, items, loading, status, priceOnly, unit: likely ? likely.unit : '' });
       // A newer sort (in this tab or another) took the panel over: stop working for this one.
       if (reply?.stale) { if (token === run) cancelCurrentRun(); return false; }

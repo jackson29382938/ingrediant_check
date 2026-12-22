@@ -33,9 +33,9 @@ body[data-ui-page]{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;lin
 [data-ui-page=popup] .goals-head{margin-bottom:4px}[data-ui-page=popup] .ui-goal-picker{border-bottom:1px solid var(--soft);padding-bottom:6px}
 [data-ui-page=popup] .ui-goal-picker>summary{font-size:13px;color:var(--link);font-weight:600}
 [data-ui-page=popup] .fine-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px}
-[data-ui-page=popup] .fine-links>a:not(#openNetwork){display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:600;color:var(--text)}
+[data-ui-page=popup] .fine-links>:is(a,button){display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:10px;text-align:center;font-weight:600;color:var(--text)}
 [data-ui-page=popup] .fine-links>.ui-primary{background:var(--accent);color:var(--on-accent)!important;border-color:var(--accent)!important}
-[data-ui-page=popup] #openNetwork{grid-column:1/-1;padding:4px 0;min-height:44px}
+[data-ui-page=popup] .fine-links>:is(a,button):hover{border-color:var(--accent);text-decoration:underline}
 [data-ui-page=popup] .btn.secondary{background:var(--card);border-color:var(--line);color:var(--text)}
 @media(max-width:600px){.ui-app-nav{gap:4px;padding:4px}.ui-app-nav a{flex:1;padding:8px;font-size:13px}.ui-settings-tools{grid-template-columns:1fr}.ui-settings-tools>.btn{justify-self:start}[data-ui-page] input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),[data-ui-page] select,[data-ui-page] textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){[data-ui-page] *,[data-ui-page] *::before,[data-ui-page] *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}

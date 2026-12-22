@@ -18,12 +18,13 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
     <nav aria-label="Main navigation"><a href="/">Home</a><a href="/features">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy" aria-current="page">Privacy</a></nav>
   </header>
 
-  <main class="prose">
+  <main id="main" tabindex="-1" class="prose">
     <h1>Privacy</h1>
     <p class="muted">Privacy practices for Ingredient Check on Chrome and Firefox. Detailed feature disclosures are in the <a href="https://github.com/jackson29382938/ingrediant_check/blob/main/docs/PRIVACY.md">full extension privacy policy</a>.</p>
 
@@ -31,7 +32,7 @@
     <ul>
       <li>Scoring runs on your computer. Scores, settings and product labels are stored locally. Browser backup and optional Google features can also store the data described below.</li>
       <li>The extension does not sell data, show ads, or use analytics or tracking.</li>
-      <li>Automatic rating, local OCR and certification-table lookups are enabled by default. Browser settings backup is enabled by default, subject to browser sync and permissions. Purchase history, Google sign-in, diagnostics and product sharing require your choices.</li>
+      <li>Automatic rating, local OCR and certification-table lookups are enabled by default. Browser settings backup is enabled by default, subject to browser sync and permissions. Saving purchases, Google sign-in and diagnostics require your choices.</li>
       <li>This website has no analytics scripts and sets no cookies.</li>
     </ul>
 
@@ -39,18 +40,21 @@
     <p>On supported public retailer product and search pages it reads product titles, ingredients, nutrition, product IDs, certifications and prices needed for ratings and sorting. Cart rating reads identifiable product links and titles; it does not collect cart quantities, prices, totals, payment details or addresses. On narrowly scoped Amazon.com Orders pages it reads identifiable items to show scores. Saving purchase records and account sync remain separate opt-in choices.</p>
 
     <h2>What stays on your device</h2>
-    <p>Your weights, goals, allergen and diet flags, avoid list, preferences and cached scores are kept in local extension storage. Product labels are kept for 30 days by default (adjustable from 1 to 90 days). <strong>Clear cached scores</strong> in the popup removes score and product caches. Optional purchase records are stored separately and have their own export and deletion controls. The sorted list and its current priorities live in session memory and are cleared when the browser closes. Saved shopping lists are separate from caches and purchase history, stay local, and can be removed from Saved products. Local photo checks do not upload or retain images.</p>
+    <p>Your weights, goals, allergen and diet flags, avoid list, preferences and cached scores are kept in local extension storage. Product labels are kept for 30 days by default (adjustable from 1 to 90 days). <strong>Clear cached scores</strong> in the popup removes cached scores, product readings, barcode results and AI answers. It leaves API keys and saved lists in place. Optional purchase records are stored separately and have their own export and deletion controls. The sorted list and its current priorities live in session memory and are cleared when the browser closes. Saved shopping lists are separate from caches and purchase history, stay local, and can be removed from Saved products. Local photo checks do not upload or retain images.</p>
 
     <h2>Features that contact other services</h2>
     <ul>
       <li><strong>Automatic product lookups.</strong> Enabled by default. Amazon and Walmart search lookups can include their own site's cookies. Other previews omit cookies. Turning automatic rating off stops new automatic product lookups. Cart lookups on all supported stores omit cookies and referrers. Amazon carts reuse saved public labels and can use enabled barcode and local-photo readers when a published label is missing or unreadable. Retailers still receive normal connection information, such as your IP address.</li>
       <li><strong>Local label OCR.</strong> Enabled by default on supported Amazon labels. It fetches public label images and processes them on your device; it does not send the image to an OCR service.</li>
       <li><strong>Barcode lookup (Open Food Facts).</strong> Recommended in setup but requires permission. A product barcode is sent to Open Food Facts to find a missing label.</li>
+      <li><strong>USDA FoodData Central.</strong> Off by default. If Open Food Facts has no ingredient list, the extension can send the barcode through the shared Ingredient Check Apps Script when enabled, or directly to USDA with your own key and browser permission. This also applies to manual lookups.</li>
+      <li><strong>OpenRouter AI help.</strong> Two separate switches are off by default. With your key and permission, one sends unfamiliar ingredient names and the other sends up to three public Amazon photo URLs when local reading fails. OpenRouter routes requests to model providers who may log them. Answers are cached locally. The USDA and OpenRouter keys stay out of settings backups, exports and reports.</li>
+      <li><strong>On-device AI.</strong> In Labels &amp; saved products you can ask Chrome to classify unfamiliar ingredient names locally. Chrome may download a model. Saving the label also saves its estimates, including in the saved list’s JSON export.</li>
       <li><strong>Certification tables.</strong> Enabled by default. The extension requests owner-maintained certification tables from the Ingredient Check Google Apps Script backend. These table requests do not identify the products you view.</li>
       <li><strong>Browser settings backup.</strong> Enabled by default. Your browser can sync weights, goals, allergen and diet choices, avoid list and preferences to your own browser account when profile sync and required permissions are enabled. Firefox also requires its optional data-sharing consent. Backup can be disabled in Settings.</li>
       <li><strong>Google sign-in and settings sync.</strong> Sign-in requests <code>openid email profile</code>. Your name, email and Google picture URL are stored locally to show the account; the picture loads from Google's image host. Tokens stay in memory. Settings save/restore sends your preferences to the configured private Apps Script backend, keyed by a hash of the verified account ID. Automatic saving can be disabled. Signing out clears the local Google profile.</li>
       <li><strong>Purchase history.</strong> Saving is off until enabled. Item scores can display without saving purchases; automatic missing-label lookups omit cookies and referrers. The compact graph and available daily/weekly/monthly averages use saved rated purchases. Setup's history choice enables automatic Google sync, which can be switched off independently. The reader imports Amazon order items; an explicit full-history scan visits available older order pages and pauses on verification challenges. Records can include product IDs and names, dates, purchase status, scores, ingredients, nutrition, warning matches, score breakdowns and hashed order groups. These records stay local or sync to the configured private backend. Addresses, payment details, prices and raw order numbers are not stored or uploaded. Only actual purchases drive trends.</li>
-      <li><strong>Shared product readings and diagnostics.</strong> Off by default. Product sharing can send product IDs and public label data to the configured shared backend. Opt-in diagnostic and contribution uploads are described in the <a href="https://github.com/jackson29382938/ingrediant_check/blob/main/docs/DIAGNOSTICS.md">diagnostics policy</a>. They are separate from private purchase history.</li>
+      <li><strong>Shared product readings and diagnostics.</strong> Shared product exchange is disabled in this release. Opt-in diagnostic and contribution uploads are described in the <a href="https://github.com/jackson29382938/ingrediant_check/blob/main/docs/DIAGNOSTICS.md">diagnostics policy</a>. They are separate from private purchase history.</li>
     </ul>
 
     <h2>Reports and store requests</h2>
@@ -72,7 +76,7 @@
 
     <h2 id="contact">Contact</h2>
     <p>Questions about privacy: <a href="mailto:jackson29382938@gmail.com">jackson29382938@gmail.com</a>.</p>
-    <p class="muted">Last updated October 9, 2026.</p>
+    <p class="muted">Last updated December 22, 2026.</p>
   </main>
 
   <footer class="site-footer">

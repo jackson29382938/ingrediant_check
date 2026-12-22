@@ -54,7 +54,8 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .also-label { color: #565959; font-size: 11px; font-weight: 700; }
 .fact.alt { background: transparent; border: 1px solid #d5d9d9; color: #3d4545; font-weight: 500; }
 .priorities { margin-top: 14px; padding: 12px 14px; border: 1px solid #d5d9d9; border-radius: 8px; background: #fff; }
-.priorities > summary { font-size: 13px; font-weight: 700; cursor: pointer; }
+.depth-options .depth-picker { padding: 0; border: none; }
+.priorities > summary { line-height: 24px; font-size: 13px; font-weight: 700; cursor: pointer; }
 .preset-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
 .chip { appearance: none; padding: 5px 11px; border: 1px solid #b9c4bf; border-radius: 999px; background: #fff; color: #0f1111; font: inherit; font-size: 12px; cursor: pointer; }
 .chip[aria-pressed="true"] { border-color: var(--u-accent, #0f7b3f); background: var(--u-accent-bg, #e7f4ec); color: var(--u-accent, #0b5a2e); font-weight: 700; }
@@ -107,7 +108,7 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .results-page[data-view="panel"] .product-meta { gap: 5px 9px; font-size: 10px; }
 .results-page[data-view="panel"] .score-chip { min-width: 30px; height: 30px; font-size: 12px; }
 .results-page[data-view="panel"] .score-verdict { font-size: 12px; }
-.results-page[data-view="panel"] .score small { display: none; }
+.results-page[data-view="panel"] .score small:not(.evidence-note) { display: none; }
 .results-page[data-view="panel"] .score { margin: 6px 0; }
 .results-page[data-view="panel"] .listing-price { font-size: 12px; }
 .results-page[data-view="panel"] .priorities, .results-page[data-view="panel"] .unit-picker { padding: 9px 10px; }
@@ -152,9 +153,31 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
   .why-details > summary { color: var(--u-link-d, #5cc3d6); }
 }
 
-.comparison-filters{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:12px}.comparison-filters summary{cursor:pointer;font-weight:600}.filter-fields{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.filter-fields label{display:flex;gap:6px;align-items:center}.filter-fields input[type=number]{width:90px;padding:5px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--text)}.evidence-note{font-size:11px;color:var(--muted)}
-
 .results-page [hidden] { display: none !important; }
-.title-search { align-items: center; }
-.title-search label:first-child { flex: 1 1 260px; flex-wrap: wrap; }
-.title-search input[type=search] { flex: 1 1 140px; min-width: 0; padding: 7px; border: 1px solid #899693; border-radius: 5px; font: inherit; }
+.product-content { min-width: 0; overflow-wrap: anywhere; }
+.comparison-filters { margin: 10px 0; padding: 10px 14px; border: 1px solid #d5d9d9; border-radius: 8px; background: #fff; }
+.comparison-filters summary { cursor: pointer; font-size: 13px; font-weight: 700; line-height: 24px; }
+.filter-fields, .filter-feedback { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 13px; }
+.filter-fields { margin-top: 12px; }
+.filter-fields label { display: flex; gap: 8px; align-items: center; min-height: 30px; }
+.filter-fields input[type=checkbox] { order: -1; flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--u-accent, #0f7b3f); }
+.filter-fields input:not([type=checkbox]) {
+  min-width: 0; padding: 8px; border: 1px solid #899693; border-radius: 6px; font: inherit; color: inherit; background: #fff;
+}
+.filter-fields input[type=number] { width: 90px; }
+.filter-fields input:focus-visible { outline: 3px solid var(--u-link, #007185); outline-offset: 2px; }
+.filter-feedback { justify-content: space-between; }
+.filter-feedback .priority-note { margin: 0; font-size: 12px; }
+.title-search label:first-child { flex: 1 1 260px; flex-wrap: wrap; font-weight: 600; }
+.title-search input[type=search] { flex: 1 1 170px; font-weight: 400; }
+@media (max-width: 580px) {
+  .slider-grid { grid-template-columns: minmax(0, 1fr); }
+  .slider { grid-template-columns: minmax(0, 1fr) 100px 22px; }
+  .comparison-filters .filter-fields { display: grid; }
+  .filter-fields input[type=number] { margin-left: auto; }
+}
+@media (prefers-color-scheme: dark) {
+  .comparison-filters { background: #1f2020; border-color: #3a3c3c; }
+  .filter-fields input:not([type=checkbox]) { background: #262828; }
+  .filter-fields input:focus-visible { outline-color: var(--u-link-d, #5cc3d6); }
+}

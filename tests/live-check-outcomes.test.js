@@ -14,6 +14,7 @@ test('live checks separate page reachability from identity and scoring', async (
   assert.equal(liveCheckOutcomes('product', { ...product, challenge: true }, route).transport, 'blocked');
   assert.equal(liveCheckOutcomes('product', { ...product, transportFailure: true }, route).transport, 'unavailable');
 
+  assert.equal(liveCheckOutcomes('product', { status: 200, finalUrl: 'https://www.amazon.com/checkpoint/continue' }).transport, 'blocked');
   const search = { url: 'https://www.walmart.com/search?q=oats', finalUrl: 'https://www.walmart.com/search/?q=oats', status: 200, badges: 20 };
   assert.equal(liveCheckOutcomes('search', search).ok, false, 'status badges do not count as scores');
   assert.equal(liveCheckOutcomes('search', { ...search, numericBadges: 1 }).ok, true);

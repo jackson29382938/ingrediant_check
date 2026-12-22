@@ -105,6 +105,13 @@ try {
         await page.evaluate(() => chrome.storage.local.set({ aiLabels: false }));
         await related.waitFor({ state: 'detached' });
         assert.equal(await page.locator('#pageScore .ps-num').textContent(), '30');
+        await page.evaluate(() => chrome.storage.local.set({ aiLabelCache: {}, aiIngredientCache: {}, 'usda2:12345678': {}, usdaKey: 'test-only' }));
+        await page.locator('#moreBox > summary').click();
+        await page.locator('#clear').click();
+        await page.waitForFunction(() => document.getElementById('clear').disabled);
+        assert.match(await page.locator('#status').textContent(), /Cleared/);
+        assert(await page.evaluate(() => window.__uiData.usdaKey === 'test-only' &&
+          !Object.keys(window.__uiData).some(AIR.db.scoreCache.isCacheKey)));
       }
       if (screen === 'library') {
         await page.locator('#labelName').fill('Rolled oats');
@@ -116,6 +123,10 @@ try {
           const score = window.AIR.panel.shadowOf(host)?.querySelector('.score');
           return score && Number.isFinite(Number(score.textContent)) && Number(score.textContent) >= 0;
         }));
+      }
+      if (screen !== 'popup') {
+        await page.setViewportSize({ width: 320, height: 844 });
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${screen} overflows at 320px`);
       }
       await page.setViewportSize({ width: 375, height: 844 });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2), `${screen} horizontal overflow`);
