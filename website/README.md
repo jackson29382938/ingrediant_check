@@ -1,42 +1,31 @@
 # Ingredient Check website
 
-Static site for the Ingredient Check extension, prepared for Vercel. No build step.
-The folder is directly inside the repository root, next to `manifest.json` and `src/`.
-It is on `main`: https://github.com/jackson29382938/ingrediant_check/tree/main/website.
+[Open the web checker](https://ingrediantcheck-website.vercel.app/) · [Search Console](https://search.google.com/search-console?resource_id=https%3A%2F%2Fingrediantcheck-website.vercel.app%2F)
 
-- `index.html` landing page with screenshots; `features.html`, `scoring.html`, `stores.html`, `install.html` and `faq.html` are the detail pages (served at `/features`, `/scoring`, `/stores`, `/install`, `/faq`)
-- `img/` screenshots (WebP, a `-light` and `-dark` file for each; the page picks one by colour scheme)
-- `privacy.html` privacy summary (full policy: `docs/PRIVACY.md`)
-- `vercel.json` clean URLs and security headers
+## Customer research
 
-Screenshots are of the real extension on sample products, taken in Chromium with the unpacked
-extension (the score panel from `tests/harness.html`, the other pages with example listings loaded into
-session storage). Retake them after a visible UI change and keep product names generic: they are
-examples, not claims about a brand.
+Run `npm run insights` from the linked repository root in a terminal signed in to the owner's Vercel team. It reports 30 days of daily totals, usage events and survey answer counts. For seven days use `npm run insights -- 7`. The Vercel CLI may warn that one secret cannot be pulled. The report only uses the linked private Blob token. Never publish that token. The script only reads counts/.
 
-Every page repeats the same header and footer (no build step), so a new tab means adding the file,
-the link in each page's `<nav>`, and its route to `PAGES` in `scripts/website-check.mjs`, which also
-fails on a broken on-site link, a missing `#section`, or a page that does not mark itself in the nav.
-Keep claims on these pages to what `docs/` supports (`STORES.md`, `ACCURACY.md`, `PRIVACY.md`).
+These are voluntarily shared events and self-selected survey responses. Look at unreadable checks, preferred stores, reasons for using the product and interest in paid features. Clicks do not prove installation. Repeat actions count, and missing consent, bots or simultaneous writes can skew totals. Search Console separately tracks Google queries, clicks and impressions after processing begins.
 
-Preview locally from the repository root: `python3 -m http.server 8000 --directory website`. That server does not rewrite clean URLs, so open `features.html` and the other pages by file name.
+## Build and test
 
-Deploy from the Vercel dashboard:
+From the repo root with Node 22.15+ and npm, run:
 
-1. In the team where you have project-creation access, choose **Add New → Project**.
-2. Import `jackson29382938/ingrediant_check` and use `main` as the production branch.
-3. Set **Root Directory** to `website` and framework preset to **Other**.
-4. Leave the build command empty and set the output directory to `.`. `vercel.json` also defines these choices.
-5. Deploy. The landing page is `/`; the privacy policy is `/privacy` (clean URLs are enabled).
+```sh
+npm ci --prefix website
+npm install --no-save --no-package-lock --ignore-scripts playwright@1.63.0
+npx playwright install chromium
+npm run website:check
+node scripts/account-check.mjs
+```
 
-Use the live `/privacy` URL for extension listings. No Vercel account credentials belong in this
-folder. A 403 when creating projects must be resolved through the selected team's permissions;
-installing a CLI does not grant team access. If an existing project still cannot find the site,
-check its Git repository, production branch and Root Directory, then redeploy the newest `main`.
+The browser tests build website/dist, exercise the public pages, compare the samples to the extension, test consent and run virtual passkeys against an in-memory store. The build reads the original food rules from ../src/engine. Keep the module order aligned with manifest.json. Only the dist output and api functions are deployed. Keep canonical links and the sitemap in sync. Update download URLs in install.html when releasing new packages. Screenshots show sample products.
 
+## Operations
 
-Validation (with the pinned Playwright development tooling installed): `npm run website:check`.
-CI checks all seven pages, keyboard navigation, responsive themes and configured response headers. To verify
-the actual deployment, run `npm run website:check -- --url https://ingrediantcheck-website.vercel.app`.
-Set the GitHub repository variable `WEBSITE_URL` to that HTTPS origin to enable the deployed check
-in CI and release validation. Use a public production deployment with deployment protection off.
+Vercel uses main, root website, access to files outside that directory, Node 24, npm run build and dist. Production needs a **private** Blob store linked as BLOB_READ_WRITE_TOKEN and a randomly generated server-only IC_AUTH_SECRET (at least 32 random bytes). Never give preview deployments access to production data. Secret rotation invalidates sign-in sessions. Passkeys are bound to the production hostname. Plan migration before changing domains. Sign-in replaces any previous session. Losing the only passkey loses access.
+
+After a deployment run `npm run website:check -- --url https://ingrediantcheck-website.vercel.app`. Verify an account save, sign-out, sign-in and deletion. Check function errors and Blob operations in Vercel. The burst limiter is per instance. Configure platform limits before a large traffic campaign. For a regression, roll back to the previous healthy deployment in Vercel, keeping the store and Google verification tag intact. Check the sitemap in Search Console after changes.
+
+The site's optional analytics are separate from extension diagnostics. See [website privacy](https://ingrediantcheck-website.vercel.app/privacy#website).

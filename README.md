@@ -6,6 +6,13 @@
 
 **Understand grocery ingredient labels before you buy.**
 
+### [Check an ingredient list online](https://ingrediantcheck-website.vercel.app/#check)
+
+Paste a food label on mobile or desktop. No installation or account required. Optional
+[passkey accounts](https://ingrediantcheck-website.vercel.app/#account) save nicknames and scores.
+Website accounts and [optional feedback](https://ingrediantcheck-website.vercel.app/#research)
+are separate from the browser extension and its backup settings.
+
 A desktop **Chrome and Firefox** extension that scores readable grocery ingredient lists from
 **0 to 100**, explains every bonus and deduction, and lets you choose which goals matter to you.
 Scoring runs on your computer.

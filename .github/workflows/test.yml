@@ -74,7 +74,9 @@ jobs:
       - run: npm run harness:ci
       # Walmart and Target through the real extension: search from the home page, ads hidden, sorting by price per unit.
       - run: npm run retailers:check
+      - run: npm ci --prefix website
       - run: npm run website:check
+      - run: node scripts/account-check.mjs
       - name: Check deployed website when configured
         if: ${{ vars.WEBSITE_URL != '' }}
         run: npm run website:check -- --url "$IC_WEBSITE_URL"

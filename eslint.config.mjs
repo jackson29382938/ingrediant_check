@@ -3,7 +3,8 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['vendor/**', 'dist/**', 'node_modules/**', 'docs/history/**'] },
+  { ignores: ['vendor/**', '**/dist/**', '**/node_modules/**', 'docs/history/**'] },
+  { files: ['website/**/*.{js,mjs}'], languageOptions: { globals: { ...globals.browser, ...globals.node } } },
   js.configs.recommended,
   {
     files: ['src/**/*.js', 'scripts/**/*.{js,mjs}', 'tests/**/*.js'],

@@ -3,44 +3,108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ingredient Check</title>
-  <meta name="description" content="Ingredient Check for Chrome and Firefox rates grocery labels 0–100. Choose your goals, see ingredient details, sort by score or unit price, and explore optional purchase trends.">
+  <title>Free Food Ingredient Checker &amp; Grocery Label Scores | Ingredient Check</title>
+  <meta name="google-site-verification" content="cLvKwp_FluycCsRLwBlzWRcS6EeD2VtMm9_loZo7dv8">
+  <script defer src="/engine.js"></script>
+  <script defer src="/checker.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Ingredient Check",
+    "url": "https://ingrediantcheck-website.vercel.app/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Any",
+    "description": "Check food ingredient lists locally and compare grocery label scores.",
+    "offers": {"@type":"Offer", "price":"0", "priceCurrency":"USD"}
+  }
+  </script>
+  <meta name="description" content="Check food ingredients online for free. Paste a grocery label to see its score and reasons. Compare saved scores or install Ingredient Check for Chrome and Firefox.">
   <link rel="icon" type="image/png" sizes="32x32" href="img/icon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="img/icon-16.png">
   <link rel="apple-touch-icon" href="img/icon-128.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Ingredient Check">
-  <meta property="og:title" content="Ingredient Check">
-  <meta property="og:description" content="Ingredient Check for Chrome and Firefox rates grocery labels 0–100. Choose your goals, see ingredient details, sort by score or unit price, and explore optional purchase trends.">
+  <meta property="og:title" content="Ingredient Check · Free food ingredient checker">
+  <meta property="og:description" content="Check food ingredients online for free. Paste a grocery label to see its score and reasons. Compare saved scores or install Ingredient Check for Chrome and Firefox.">
   <meta property="og:url" content="https://ingrediantcheck-website.vercel.app/">
-  <meta property="og:image" content="https://ingrediantcheck-website.vercel.app/img/icon-128.png">
+  <meta property="og:image" content="https://ingrediantcheck-website.vercel.app/img/score-oats-light.webp">
   <link rel="canonical" href="https://ingrediantcheck-website.vercel.app/">
+  <script defer src="/metrics.js"></script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <a class="brand" href="/"><img class="brand-logo" src="img/icon-128.png" width="32" height="32" alt=""><span>Ingredient Check</span></a>
-    <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/features">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a></nav>
+    <nav aria-label="Main navigation"><a href="/" aria-current="page">Home</a><a href="/features">Features</a><a href="/scoring">Scoring</a><a href="/stores">Stores</a><a href="/install">Install</a><a href="/faq">FAQ</a><a href="/privacy">Privacy</a><a class="account-link" href="/#account">Account</a></nav>
   </header>
 
   <main id="main" tabindex="-1">
     <section class="hero">
-      <h1>What’s in your grocery cart?</h1>
-      <p class="lede">Ingredient Check for Chrome and Firefox rates grocery labels <strong>0–100</strong> on ingredients, additives and processing. Choose your goals and weights, see what contributed to each score, and keep your scores on your computer.</p>
-      <p class="actions">
-        <a class="btn primary" href="/install">Install the extension</a>
-        <a class="btn" href="/features">See every feature</a>
-      </p>
-      <p class="note">This is a guide to what is written on the label, not health or allergy advice. Always read the package.</p>
-      <figure class="shot hero-shot">
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/score-oats-dark.webp"><img src="img/score-oats-light.webp" width="1100" height="378" alt="The Ingredient Check score panel on a product page: 98, Excellent, with the reasons listed under What’s good." loading="eager" decoding="async"></picture>
-        <figcaption>The score panel as it appears on a product page. Click it open to see every point gained or lost.</figcaption>
-      </figure>
+      <div class="pitch">
+        <p class="eyebrow">Free grocery label checker</p>
+        <h1>See what’s in<br>your <em>groceries.</em></h1>
+        <p class="lede">Paste an ingredient list to get a score out of 100. See which ingredients changed it, then compare your options before you buy.</p>
+        <p class="actions"><a class="btn primary" href="/install">Get the extension</a><a class="btn" href="/scoring">How scores work</a></p>
+        <p class="muted">Check here on any device. Install on desktop for scores while you shop.</p>
+      </div>
+      <div class="workspace" id="check">
+        <label for="label">Food ingredients</label>
+        <div class="samples"><span>Try a sample</span><button>Oats</button><button>Cereal</button><button>Chips</button></div>
+        <textarea id="label" rows="3" maxlength="3000" spellcheck="false" placeholder="Paste ingredients here, separated by commas">Whole grain rolled oats</textarea>
+        <div class="actions"><button class="btn primary" id="rate">Check ingredients</button><button class="btn" id="clear">Clear</button></div>
+        <div id="result" role="status"></div>
+        <div id="save" hidden>
+          <a href="#account" id="signPrompt">Sign in to save this score</a>
+          <div id="bookmark" hidden>
+            <label for="nickname">Product nickname</label>
+            <input id="nickname" maxlength="48" placeholder="e.g. Breakfast oats">
+            <button class="btn" id="keep">Save score</button>
+          </div>
+        </div>
+        <p class="muted">Your ingredient list stays on this device. No sign-in required.</p>
+        <noscript>Enable JavaScript to check a list, or download the extension.</noscript>
+      </div>
+    </section>
+    <p class="note safety">Scores reflect the label and default food rules. Always check the package for allergens. Scores cannot determine whether a food is safe for you.</p>
+
+    <section class="grid-section" id="account">
+      <div class="two-up">
+        <div>
+          <p class="eyebrow">Your shortlist</p>
+          <h2>Compare your saved scores</h2>
+          <p>Save up to 30 nicknames and scores to a free website account. Use the same passkey to return on another device. Website accounts are separate from extension settings.</p>
+        </div>
+        <div>
+          <div id="guest">
+            <p class="actions"><button id="register" class="btn primary">Create account</button><button id="login" class="btn">Sign in</button></p>
+            <p class="muted">Your device creates a passkey. Keep it backed up. There’s no email or password recovery.</p>
+          </div>
+          <div id="member" hidden>
+            <a href="#check">Check another label ↑</a>
+            <div id="items"></div>
+            <button class="btn" id="logout">Sign out</button> <button class="btn" id="delete">Delete account</button>
+          </div>
+          <p id="accountStatus" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-section" id="research">
+      <h2>What should we build next?</h2>
+      <p>Help us decide which stores and features to support. Share only the answers you choose. We keep daily totals without linking responses to your account.</p>
+      <details><summary>Share feedback</summary>
+        <form id="feedback"><div id="questions" class="two-up"></div>
+          <button class="btn primary">Send answers</button> <span id="thanks" role="status"></span>
+        </form>
+      </details>
+      <label><input type="checkbox" id="counts"> Share optional usage counts on this browser</label>
+      <p class="muted">Count page views, checks, unreadable results, account actions and download clicks. Change this anytime. <a href="/privacy#website">Website privacy</a></p>
     </section>
 
     <section id="see" class="grid-section">
-      <h2>See it in action</h2>
+      <h2>How the desktop extension works</h2>
       <p class="muted">These are screenshots of the real extension running on sample products. The scores are examples of how the panel reads, not statements about any brand.</p>
 
       <div class="feature">
@@ -150,6 +214,7 @@
   </main>
 
   <footer class="site-footer">
+    <p><a href="/#check">Check a label</a> · <a href="/#research">Feedback and usage settings</a></p>
     <p>Ingredient Check is open source under the <a href="https://github.com/jackson29382938/ingrediant_check/blob/main/LICENSE">MIT License</a>. <a href="/privacy">Privacy</a> · <a href="https://github.com/jackson29382938/ingrediant_check">GitHub</a></p>
     <p class="muted">Not affiliated with Amazon, Target, Walmart, Costco or any other retailer.</p>
   </footer>

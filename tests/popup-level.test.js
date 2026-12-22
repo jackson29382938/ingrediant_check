@@ -80,7 +80,7 @@ function run(level) {
   }));
   els.forEach(e => { e.classList.owner = e; });
   const link = { textContent: '' };
-  const code = script.match(/function applyLevel\(level\) \{[\s\S]*?\n\}\n/)[0];
+  const code = script.match(/function applyLevel\(level\) \{[\s\S]*?\n\}\r?\n/)[0];
   const ctx = vm.createContext({
     PREFS: prefs, msg: (_k, fallback) => fallback,
     document: { querySelectorAll: () => els, getElementById: id => (id === 'openSettings' ? link : null) },

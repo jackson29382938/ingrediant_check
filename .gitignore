@@ -13,3 +13,5 @@ build/
 *.pem
 credentials
 credentials.json
+.vercel
+.env*
