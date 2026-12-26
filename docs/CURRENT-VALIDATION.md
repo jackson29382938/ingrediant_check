@@ -1,6 +1,6 @@
 # Current validation
 
-**Source version** 1.30.2. See the [December 22 audit](AUDIT-2026-12-22.md) for current results and limits. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
+**Source version** 1.30.3. See the [December 22 audit](AUDIT-2026-12-22.md) for current results and limits. The [November 25 audit](AUDIT-2026-11-25.md) records findings from
 the 1.28.2 baseline. The scoring rules revision is `2026-11-25.1`.
 
 ## Automated verification

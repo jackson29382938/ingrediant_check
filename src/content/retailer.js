@@ -62,6 +62,11 @@
       host.id = HOST_ID;
       host.style.margin = '8px 0 12px';
       anchor.parentNode.insertBefore(host, anchor);
+    } else if (host && adapter.remountPanel && anchor?.parentNode && host.nextElementSibling !== anchor) {
+      // The product's heading arrived after the panel did. Instacart shows a saved score at once, beside the
+      // page behind its product dialog; the dialog's heading renders a moment later, and the panel stayed
+      // under the overlay, out of sight (live, 2026-12-02). It follows the heading.
+      anchor.parentNode.insertBefore(host, anchor);
     }
     return host;
   }

@@ -21,8 +21,8 @@
     // Live pages were read correctly on 2026-09-25, but behind Target's bot check (docs/STORES.md).
     { id: 'target', name: 'Target', status: 'preview', domains: ['target.com'], search: '^/(?:$|(?:s|c|pl|b|sale|deals|offers|finds)(?:/|$))', images: ['scene7.com', 'targetimg1.com'] },
     { id: 'walmart', name: 'Walmart', status: 'preview', domains: ['walmart.com'], search: '^/(?:$|search/?$|(?:browse|cp|shop|m|global/promo)(?:/|$))', images: ['walmartimages.com'] },
-    { id: 'costco', name: 'Costco', status: 'preview', domains: ['costco.com'], search: '^/(?:s|CatalogSearch)$', images: ['bfldr.com', 'costco-static.com'] },
-    {"id": "instacart", "name": "Instacart", "status": "preview", "domains": ["instacart.com"], "search": "^/store/(?:[^/]+/)?s/?$"},
+    { id: 'costco', name: 'Costco', status: 'preview', domains: ['costco.com'], search: '^/(?:s|CatalogSearch)$|^/(?!cart\\.html$)[A-Za-z0-9][A-Za-z0-9-]*\\.html$', images: ['bfldr.com', 'costco-static.com'] },
+    {"id": "instacart", "name": "Instacart", "status": "preview", "domains": ["instacart.com"], "search": "^/store/(?:[^/]+/)?s/?$|^/store/[^/]+/(?:storefront|collections/[^/]+(?:/[^/]+)*)/?$"},
     {"id": "kroger", "name": "Kroger", "status": "preview", "domains": ["kroger.com"], "search": "^/search/?$"},
     {"id": "frys", "name": "Fry’s", "status": "preview", "domains": ["frysfood.com"], "search": "^/search/?$"},
     {"id": "ralphs", "name": "Ralphs", "status": "preview", "domains": ["ralphs.com"], "search": "^/search/?$"},
@@ -32,8 +32,8 @@
     {"id": "qfc", "name": "QFC", "status": "preview", "domains": ["qfc.com"], "search": "^/search/?$"},
     {"id": "harristeeter", "name": "Harris Teeter", "status": "preview", "domains": ["harristeeter.com"], "search": "^/search/?$"},
     {"id": "dillons", "name": "Dillons", "status": "preview", "domains": ["dillons.com"], "search": "^/search/?$"},
-    {"id": "safeway", "name": "Safeway", "status": "preview", "domains": ["safeway.com"], "search": "^/shop/search-results\\.html$"},
-    {"id": "albertsons", "name": "Albertsons", "status": "preview", "domains": ["albertsons.com"], "search": "^/shop/search-results\\.html$"},
+    {"id": "safeway", "name": "Safeway", "status": "preview", "domains": ["safeway.com"], "search": "^/$|^/shop/search-results\\.html$|^/shop/(?:aisles|mf/aisles|deals)(?:[/.]|$)"},
+    {"id": "albertsons", "name": "Albertsons", "status": "preview", "domains": ["albertsons.com"], "search": "^/$|^/shop/search-results\\.html$|^/shop/(?:aisles|mf/aisles|deals)(?:[/.]|$)"},
   ];
 
   const bareHost = host => String(host || '').toLowerCase().replace(/^www\./, '').replace(/\.$/, '');

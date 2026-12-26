@@ -71,6 +71,8 @@
   // percent-encoded Apollo cache in <script id="node-apollo-state">, so a page fetched without running
   // scripts still carries the label even though nothing is rendered. Bound to the page's own product:
   // the cache key is {"id":"items_<retailer>-<productId>"} and the id must equal the one in the URL.
+  // By 2026-12-02 the key had become {"isFeatured":false,"productId":"<productId>","shopId":"<shop>"}, and
+  // every Instacart result read "Label unavailable" (seen live on /store/s?k=granola); both forms are read.
   function instacartDeclaration(doc, currentId) {
     const node = doc.getElementById && doc.getElementById('node-apollo-state');
     const raw = node && node.textContent;
@@ -80,9 +82,11 @@
     const items = data && typeof data === 'object' ? data.ItemDetailData : null;
     if (!items || typeof items !== 'object') return null;
     for (const [key, entry] of Object.entries(items)) {
-      let itemId;
-      try { itemId = String(JSON.parse(key).id || ''); } catch { continue; }
-      if (!new RegExp(`^items_\\d+-${currentId}$`).test(itemId)) continue;
+      let parsed;
+      try { parsed = JSON.parse(key); } catch { continue; }
+      if (!parsed || typeof parsed !== 'object') continue;
+      const legacy = new RegExp(`^items_\\d+-${currentId}$`).test(String(parsed.id || ''));
+      if (!legacy && String(parsed.productId ?? '') !== currentId) continue;
       const sections = entry && entry.itemDetail && entry.itemDetail.viewSection && entry.itemDetail.viewSection.detailSections;
       if (!Array.isArray(sections)) return null;
       const body = header => {
@@ -116,6 +120,18 @@
       if (family === 'albertsons') return u.pathname === '/shop/search-results.html';
       return /^\/store\/(?:[^/]+\/)?s\/?$/.test(u.pathname);
     }
+    // Pages that list products without being a search: Instacart's store front and aisles, and Safeway's and
+    // Albertsons' home page, aisles and deals. On 2026-12-02 the Safeway home page carried 112 product links
+    // (coupons, deals, carousels) and the Instacart store front 79, and none of them was rated because no rule
+    // called them a listing. Kroger's category and weekly-ad pages are not here: they never rendered for the
+    // live check, so their markup is unknown.
+    function isBrowsePage(loc) {
+      const u = url(loc?.href);
+      if (!u || productId(u.href)) return false;
+      if (family === 'instacart') return /^\/store\/[^/]+\/(?:storefront|collections\/[^/]+(?:\/[^/]+)*)\/?$/.test(u.pathname);
+      if (family === 'albertsons') return u.pathname === '/' || /^\/shop\/(?:aisles|mf\/aisles|deals)(?:[/.]|$)/.test(u.pathname);
+      return false;
+    }
     function structuredIdentityMatches(doc, currentId) {
       for (const node of doc.querySelectorAll('script[type="application/ld+json"]')) {
         if (excluded(node) || !node.textContent || node.textContent.length > 256 * 1024) continue;
@@ -131,9 +147,21 @@
       }
       return true;
     }
+    // Instacart opens a product as a dialog over the page it came from, even on a reload (seen live 2026-12-02):
+    // <div role="dialog" aria-label="item details"><div id="item_details">…<h2>Product name</h2>. The page behind
+    // keeps its own h1 ("Results for "almond butter""), which was read as the product's name, and the panel was
+    // put beside it, under the dialog's overlay, where nobody could see it. The dialog's own heading wins.
+    function productHeading(doc) {
+      if (family === 'instacart') {
+        const details = doc.getElementById?.('item_details');
+        const heading = details && !L.hiddenFromSight(details) && firstVisible(details, 'h1, h2');
+        if (heading) return heading;
+      }
+      return firstVisible(doc, '[data-testid="product-details-name"], h1');
+    }
     function readProduct(doc, loc) {
       const currentId = productId(loc?.href);
-      const heading = firstVisible(doc, '[data-testid="product-details-name"], h1');
+      const heading = productHeading(doc);
       const title = L.text(heading);
       const crumbs = Array.from(doc.querySelectorAll('[aria-label="Breadcrumbs"] a, [aria-label="breadcrumb"] a, [data-testid="breadcrumb"] a')).filter(node => !L.hiddenFromSight(node)).map(L.text);
       const base = { id: currentId, title, crumbs, ingredients: '', labelText: '', advisoryText: '', nutrition: null, label: 'missing' };
@@ -175,7 +203,9 @@
     }
     return { id, name, matchesHost, productId, productUrl, isProductPage: loc => !!productId(loc?.href), isSearchPage,
       searchQuery: loc => { if (!isSearchPage(loc)) return ''; const u = url(loc.href); return (family === 'instacart' ? u.searchParams.get('k') : '') || u.searchParams.get('query') || u.searchParams.get('q') || u.searchParams.get('search') || ''; },
-      readProduct, labelToggle: L.labelToggle, labelName: family === 'kroger' ? 'Nutrition Information' : 'Ingredients', searchTiles };
+      readProduct, labelToggle: L.labelToggle,
+      ...(family === 'instacart' ? { productAnchor: productHeading, remountPanel: true } : {}),
+      ...(family !== 'kroger' ? { isBrowsePage } : {}), labelName: family === 'kroger' ? 'Nutrition Information' : 'Ingredients', searchTiles };
   }
   const adapters = Object.fromEntries(configs.map(config => { const adapter = make(config); return [adapter.id, adapter]; }));
   root.AIR.storeAdapters = root.AIR.storeAdapters || {};

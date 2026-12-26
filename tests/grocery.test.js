@@ -125,10 +125,13 @@ test('observed public oats declaration and nutrition works across all nine Kroge
 // in the HTML, so a page fetched without running scripts can still be read (found on the live site).
 const icUrl = 'https://www.instacart.com/products/17848209-organic-rolled-oats-bulk-1-lb?retailerSlug=sprouts';
 const icCanonical = '<link rel="canonical" href="https://www.instacart.com/store/products/17848209-organic-rolled-oats-bulk-1-lb">';
+// `id` is the key's id ("items_<retailer>-<product>"); an object is the whole key, as Instacart wrote it from
+// 2026-12-02: {"isFeatured":false,"productId":"<product>","shopId":"<shop>"}.
 const icState = (id, ingredients, warnings = 'Produced In A Facility That Handles Allergens-Wheat, Soy, and Tree Nuts.') => {
   const sections = [{ bodyString: ingredients, headerString: 'Ingredients' }, { bodyString: warnings, headerString: 'Warnings' },
     { bodyString: 'Cook for 3 minutes.', headerString: 'Directions' }];
-  const cache = { __META: { type: 'DocumentCache' }, ItemDetailData: { [JSON.stringify({ id, isFeatured: false, shopId: '2726' })]: { itemDetail: { viewSection: { detailSections: sections } } } } };
+  const key = typeof id === 'object' ? id : { id, isFeatured: false, shopId: '2726' };
+  const cache = { __META: { type: 'DocumentCache' }, ItemDetailData: { [JSON.stringify(key)]: { itemDetail: { viewSection: { detailSections: sections } } } } };
   return `<script id="node-apollo-state" type="application/json">${encodeURIComponent(JSON.stringify(cache))}</script>`;
 };
 const icPage = (state, body = '') => createDocument(`${icCanonical}<h1>Organic Rolled Oats</h1>${body}${state}`);
@@ -141,8 +144,17 @@ test('Instacart: a page nothing rendered is read from its page state, bound to t
   assert.equal(data.title, 'Organic Rolled Oats');
 });
 
+test('Instacart: the page state keyed by productId (live from 2026-12-02) is read too', () => {
+  const data = stores.instacart.readProduct(icPage(icState({ isFeatured: false, productId: '17848209', shopId: '79023' }, 'Whole Rolled Oats, Cane Sugar, Honey.')), at(icUrl));
+  assert.equal(data.ingredients, 'Whole Rolled Oats, Cane Sugar, Honey.');
+  assert.equal(data.label, 'open');
+  assert.match(data.advisoryText, /Wheat/);
+});
+
 test('Instacart: another item\'s state, a malformed state, or a wrong shape reads nothing', () => {
   for (const state of [icState('items_40056-99999999', 'Sugar.'), icState('items_x-17848209', 'Sugar.'), icState('17848209', 'Sugar.'),
+    icState({ isFeatured: false, productId: '99999999', shopId: '79023' }, 'Sugar.'), icState({ productId: 17848209.5 }, 'Sugar.'),
+    icState({ productId: '017848209' }, 'Sugar.'),
     '<script id="node-apollo-state">%7Bnot json</script>', '<script id="node-apollo-state">%7B%22ItemDetailData%22%3A5%7D</script>', '']) {
     const data = stores.instacart.readProduct(icPage(state), at(icUrl));
     assert.equal(data.ingredients, '', state.slice(0, 60));
@@ -156,6 +168,20 @@ test('Instacart: a label the page shows wins over the page state, and other stor
   assert.equal(data.ingredients, 'Rolled Oats.');
   const krogerPage = createDocument('<link rel="canonical" href="https://www.kroger.com/p/quaker-old-fashioned-oats/0003000001020"><h1 data-testid="product-details-name">Oats</h1>' + icState('items_40056-17848209', 'Sugar.'));
   assert.equal(stores.kroger.readProduct(krogerPage, at(url)).ingredients, '');
+});
+
+test('Instacart: a product opened as a dialog is named by the dialog, not by the page behind it', () => {
+  // Live 2026-12-02: /products/<id> renders as role=dialog over the search it came from; the search keeps its h1.
+  const page = createDocument(`${icCanonical}<main><h1>Results for "oats"</h1></main>`
+    + '<div role="dialog" aria-modal="true" aria-label="item details"><div id="item_details"><h2>Organic Rolled Oats</h2>'
+    + '<h2>Often Bought With</h2><h2>Ingredients</h2><p>Organic Oats.</p></div></div>');
+  const data = stores.instacart.readProduct(page, at(icUrl));
+  assert.equal(data.title, 'Organic Rolled Oats');
+  assert.equal(stores.instacart.productAnchor(page).textContent, 'Organic Rolled Oats', 'the panel goes inside the dialog');
+  assert.equal(stores.instacart.remountPanel, true, 'the dialog is replaced for the next product');
+  // A page with no dialog is named as before, and other stores keep their own anchor.
+  assert.equal(stores.instacart.readProduct(icPage(icState('items_40056-17848209', 'Organic Oats.')), at(icUrl)).title, 'Organic Rolled Oats');
+  assert.equal(stores.kroger.productAnchor, undefined);
 });
 
 test('Instacart: an oversized or ingredient-less state is refused', () => {
@@ -174,4 +200,44 @@ test('a modal that marks the page aria-hidden does not hide a product that is on
   assert.equal(L.hiddenFromSight(notRendered), true, 'aria-hidden and not rendered stays hidden');
   assert.equal(L.hiddenFromSight({ closest: sel => (sel === '[hidden]' ? {} : null) }), true, '[hidden] always hides');
   assert.equal(L.hiddenFromSight(null), false);
+});
+
+// ---------------------------------------------------------------- listing pages that are not a search
+// Live 2026-12-02: the Safeway home page (112 product links), the Instacart store front (79) and a Costco department
+// page (40) were not rated at all, because only search routes counted as listings.
+test('store fronts, aisles, deals and department pages are listings; private and product pages are not', () => {
+  const registry = require('../src/stores/registry.js');
+  const costco = require('../src/stores/costco.js');
+  const cases = [
+    [stores.instacart, 'https://www.instacart.com', ['/store/sprouts/storefront', '/store/sprouts/collections/snacks-and-candy', '/store/aldi/collections/n-sprouts-brands-123/sub']],
+    [stores.safeway, 'https://www.safeway.com', ['/', '/shop/aisles/breakfast-cereal/granola.html', '/shop/mf/aisles/dairy-eggs-cheese', '/shop/deals.html', '/shop/deals/sale-prices.html']],
+    [stores.albertsons, 'https://www.albertsons.com', ['/', '/shop/aisles/frozen-foods.html', '/shop/deals.html']],
+    [costco, 'https://www.costco.com', ['/grocery-household.html', '/snacks.html']],
+  ];
+  for (const [adapter, origin, paths] of cases) {
+    for (const path of paths) {
+      assert.equal(adapter.isBrowsePage(at(origin + path)), true, origin + path);
+      assert.equal(registry.searchStore(origin + path)?.id, adapter.id, origin + path);
+    }
+    for (const path of ['/account', '/cart', '/cart.html', '/checkout', '/orders', '/login', '/store/cart', '/shop/cart', '/store/account/loyalty_cards']) {
+      assert.equal(adapter.isBrowsePage(at(origin + path)), false, origin + path);
+      assert.equal(registry.searchStore(origin + path), null, origin + path);
+    }
+  }
+  assert.equal(stores.instacart.isBrowsePage(at('https://www.instacart.com/products/17848209-oats')), false, 'a product is not a listing');
+  assert.equal(costco.isBrowsePage(at('https://www.costco.com/oats.product.100423971.html')), false);
+  assert.equal(costco.isBrowsePage(at('https://www.costco.com/a/b.html')), false, 'one path segment only');
+  assert.equal(stores.kroger.isBrowsePage, undefined, 'Kroger listings were never seen rendered, so none is claimed');
+});
+
+test('the content script reaches those listings, and never a cart, account or checkout page', () => {
+  const manifest = require('../manifest.json');
+  const entry = manifest.content_scripts.find(cs => cs.matches.includes('https://www.instacart.com/store/*/storefront'));
+  for (const m of ['https://www.safeway.com/', 'https://www.albertsons.com/shop/aisles/*', 'https://www.costco.com/*.html', 'https://instacart.com/store/*/collections/*']) {
+    assert.ok(entry.matches.includes(m), m);
+  }
+  const glob = g => new RegExp('^' + g.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$');
+  const excluded = u => entry.exclude_globs.some(g => glob(g).test(u));
+  assert.ok(excluded('https://www.costco.com/cart.html'), 'the Costco cart page is the cart script\'s, not this one\'s');
+  assert.ok(!excluded('https://www.costco.com/grocery-household.html'));
 });
